@@ -80,13 +80,15 @@ export default function TierListPage() {
       ? projects.filter((p) => current.scores[p.id] != null)
       : Object.values(current.tiers).flat();
     const width = 1200;
+    const pixelScale = 2;
     const orbitalExport = categoryId === 'trading';
     const cardCounts = visibleRows.map((row) => Math.max(1, getRowProjects(row).length));
     const rowHeights = cardCounts.map((count) => 42 + Math.ceil(count / 6) * 54);
     const height = orbitalExport ? 675 : 270 + rowHeights.reduce((total, rowHeight) => total + rowHeight + 12, 0) + 70;
     const canvas = document.createElement('canvas');
-    canvas.width = width; canvas.height = height;
+    canvas.width = width * pixelScale; canvas.height = height * pixelScale;
     const ctx = canvas.getContext('2d');
+    ctx.scale(pixelScale, pixelScale);
     const background = ctx.createRadialGradient(width * .52, height * .48, 35, width * .52, height * .48, width * .72);
     background.addColorStop(0, orbitalExport ? '#152039' : '#27202c');
     background.addColorStop(1, orbitalExport ? '#070b12' : style === 'arcade' ? '#11101b' : style === 'terminal' ? '#101816' : '#17191d');
@@ -98,20 +100,23 @@ export default function TierListPage() {
       for (let y = 0; y < height; y += 36) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke(); }
     }
     ctx.fillStyle = orbitalExport ? '#ffd46a' : style === 'arcade' ? '#d989ff' : style === 'terminal' ? '#78e1ad' : '#f18a68';
-    ctx.font = '700 18px Arial'; ctx.fillText('ZIG ANALYTICS  /  PERPS RANKING', 64, 65);
-    ctx.fillStyle = '#f5f1ec'; ctx.font = '700 50px Arial'; ctx.fillText(category.title, 64, 133);
-    ctx.fillStyle = '#a29d97'; ctx.font = '20px Arial'; ctx.fillText(`${assigned.length} protocols ranked  ·  ${new Date().toLocaleDateString()}`, 64, 174);
+    if (!orbitalExport) {
+      ctx.font = '700 18px Arial'; ctx.fillText('ZIG ANALYTICS  /  PERPS RANKING', 64, 65);
+      ctx.fillStyle = '#f5f1ec'; ctx.font = '700 50px Arial'; ctx.fillText(category.title, 64, 133);
+      const exportDate = new Intl.DateTimeFormat('en', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date());
+      ctx.fillStyle = '#a29d97'; ctx.font = '20px Arial'; ctx.fillText(`${assigned.length} ${assigned.length === 1 ? 'protocol' : 'protocols'} ranked  ·  ${exportDate}`, 64, 174);
+    }
     const logoImages = new Map();
     await Promise.all(assigned.map((project) => new Promise((resolve) => {
       const src = getLogoUrl(project.name) || (project.logoSlug ? `https://icons.llamao.fi/icons/protocols/${project.logoSlug}?w=96&h=96` : null);
       if (!src) { resolve(); return; }
-      const image = new Image(); image.crossOrigin = 'anonymous'; image.onload = () => { logoImages.set(project.id, image); resolve(); }; image.onerror = resolve; image.src = src;
+      const image = new Image(); image.crossOrigin = 'anonymous'; image.onload = () => { logoImages.set(project.id, image); resolve(); }; image.onerror = resolve; image.src = src; setTimeout(resolve, 4000);
     })));
     if (orbitalExport) {
       const cx = 600; const cy = 380;
       [180, 250, 290].forEach((radius, index) => { ctx.beginPath(); ctx.arc(cx, cy, radius, 0, Math.PI * 2); ctx.strokeStyle = `rgba(173,198,235,${.2 - index * .045})`; ctx.setLineDash(index === 1 ? [5, 9] : []); ctx.lineWidth = 1; ctx.stroke(); });
       ctx.setLineDash([]);
-      const positions = { S: { x: 480, y: 290, w: 240, h: 240, circle: true }, A: { x: 490, y: 190, w: 220, h: 108 }, B: { x: 908, y: 282, w: 238, h: 124 }, C: { x: 800, y: 505, w: 238, h: 124 }, D: { x: 162, y: 505, w: 238, h: 124 }, F: { x: 54, y: 282, w: 238, h: 124 } };
+      const positions = { S: { x: 480, y: 260, w: 240, h: 240, circle: true }, A: { x: 490, y: 150, w: 220, h: 108 }, B: { x: 908, y: 270, w: 238, h: 124 }, C: { x: 800, y: 505, w: 238, h: 124 }, D: { x: 162, y: 505, w: 238, h: 124 }, F: { x: 54, y: 270, w: 238, h: 124 } };
       for (const row of visibleRows) {
         const items = getRowProjects(row); const p = positions[row.id];
         const grad = ctx.createLinearGradient(p.x, p.y, p.x + p.w, p.y + p.h); grad.addColorStop(0, 'rgba(255,255,255,.15)'); grad.addColorStop(.55, 'rgba(255,255,255,.06)'); grad.addColorStop(1, 'rgba(5,10,20,.94)');
@@ -134,7 +139,8 @@ export default function TierListPage() {
       }
       ctx.fillStyle = '#f5f1ec'; ctx.textAlign = 'left'; ctx.font = '700 18px Arial'; ctx.fillText('ZIG ANALYTICS  /  PERPS RANKING', 64, 56);
       ctx.fillStyle = '#f5f1ec'; ctx.font = '700 34px Arial'; ctx.fillText('Trading Experience', 64, 112);
-      ctx.fillStyle = '#9ca9bd'; ctx.font = '16px Arial'; ctx.fillText(`${assigned.length} protocols ranked  ·  ${new Date().toLocaleDateString()}`, 64, 143);
+      const exportDate = new Intl.DateTimeFormat('en', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date());
+      ctx.fillStyle = '#9ca9bd'; ctx.font = '16px Arial'; ctx.fillText(`${assigned.length} ${assigned.length === 1 ? 'protocol' : 'protocols'} ranked  ·  ${exportDate}`, 64, 143);
       ctx.fillStyle = '#9ca9bd'; ctx.font = '13px Arial'; ctx.fillText('LIQUIDITY  ·  EXECUTION  ·  FEES', 820, 653);
       ctx.textAlign = 'left';
       return new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
