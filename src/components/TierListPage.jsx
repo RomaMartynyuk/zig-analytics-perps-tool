@@ -47,7 +47,6 @@ export default function TierListPage() {
   const [ratings, setRatings] = useState(INITIAL);
   const [query, setQuery] = useState('');
   const [dragged, setDragged] = useState(null);
-  const [style, setStyle] = useState('neon');
   const category = CATEGORIES.find((item) => item.id === categoryId);
   const isOrbital = categoryId === 'trading';
   const current = ratings[categoryId];
@@ -91,7 +90,7 @@ export default function TierListPage() {
     ctx.scale(pixelScale, pixelScale);
     const background = ctx.createRadialGradient(width * .52, height * .48, 35, width * .52, height * .48, width * .72);
     background.addColorStop(0, orbitalExport ? '#152039' : '#27202c');
-    background.addColorStop(1, orbitalExport ? '#070b12' : style === 'arcade' ? '#11101b' : style === 'terminal' ? '#101816' : '#17191d');
+    background.addColorStop(1, orbitalExport ? '#070b12' : '#111016');
     ctx.fillStyle = background;
     ctx.fillRect(0, 0, width, height);
     if (orbitalExport) {
@@ -99,7 +98,7 @@ export default function TierListPage() {
       for (let x = 0; x < width; x += 36) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke(); }
       for (let y = 0; y < height; y += 36) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke(); }
     }
-    ctx.fillStyle = orbitalExport ? '#ffd46a' : style === 'arcade' ? '#d989ff' : style === 'terminal' ? '#78e1ad' : '#f18a68';
+    ctx.fillStyle = orbitalExport ? '#ff3d68' : '#ff3d68';
     if (!orbitalExport) {
       ctx.font = '700 18px Arial'; ctx.fillText('ZIG ANALYTICS  /  PERPS RANKING', 64, 65);
       ctx.fillStyle = '#f5f1ec'; ctx.font = '700 50px Arial'; ctx.fillText(category.title, 64, 133);
@@ -112,6 +111,9 @@ export default function TierListPage() {
       if (!src) { resolve(); return; }
       const image = new Image(); image.crossOrigin = 'anonymous'; image.onload = () => { logoImages.set(project.id, image); resolve(); }; image.onerror = resolve; image.src = src; setTimeout(resolve, 4000);
     })));
+    const mascot = await new Promise((resolve) => {
+      const image = new Image(); image.onload = () => resolve(image); image.onerror = () => resolve(null); image.src = '/zig-mascot-orb.png';
+    });
     if (orbitalExport) {
       const cx = 600; const cy = 380;
       [180, 250, 290].forEach((radius, index) => { ctx.beginPath(); ctx.arc(cx, cy, radius, 0, Math.PI * 2); ctx.strokeStyle = `rgba(173,198,235,${.2 - index * .045})`; ctx.setLineDash(index === 1 ? [5, 9] : []); ctx.lineWidth = 1; ctx.stroke(); });
@@ -121,7 +123,11 @@ export default function TierListPage() {
         const items = getRowProjects(row); const p = positions[row.id];
         const grad = ctx.createLinearGradient(p.x, p.y, p.x + p.w, p.y + p.h); grad.addColorStop(0, 'rgba(255,255,255,.15)'); grad.addColorStop(.55, 'rgba(255,255,255,.06)'); grad.addColorStop(1, 'rgba(5,10,20,.94)');
         ctx.fillStyle = grad; ctx.strokeStyle = row.color; ctx.lineWidth = row.id === 'S' ? 4 : 2;
-        if (p.circle) { ctx.beginPath(); ctx.arc(cx, cy, p.w / 2, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.shadowColor = 'rgba(255,204,83,.42)'; ctx.shadowBlur = 34; ctx.stroke(); ctx.shadowBlur = 0; }
+        if (p.circle) {
+          ctx.beginPath(); ctx.arc(cx, cy, p.w / 2, 0, Math.PI * 2); ctx.fill(); ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, p.w / 2 - 4, 0, Math.PI * 2); ctx.clip();
+          if (mascot) { ctx.globalAlpha = .22; ctx.drawImage(mascot, cx - 68, cy - 72, 136, 166); ctx.globalAlpha = 1; }
+          ctx.restore(); ctx.stroke(); ctx.shadowColor = 'rgba(255,204,83,.42)'; ctx.shadowBlur = 34; ctx.stroke(); ctx.shadowBlur = 0;
+        }
         else { ctx.beginPath(); ctx.roundRect(p.x, p.y, p.w, p.h, 18); ctx.fill(); ctx.shadowColor = row.color; ctx.shadowBlur = 18; ctx.stroke(); ctx.shadowBlur = 0; }
         ctx.fillStyle = row.color; ctx.font = p.circle ? '700 65px Arial' : '700 36px Arial'; ctx.textAlign = 'center'; ctx.fillText(row.id, p.circle ? cx : p.x + 33, p.circle ? cy - 25 : p.y + 49);
         ctx.fillStyle = '#f1f3f7'; ctx.font = '600 13px Arial'; ctx.fillText(p.circle ? 'ELITE · TOP TIER' : row.name.toUpperCase(), p.circle ? cx : p.x + 136, p.circle ? cy + 2 : p.y + 48);
@@ -145,6 +151,7 @@ export default function TierListPage() {
       ctx.textAlign = 'left';
       return new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
     }
+    if (mascot) { ctx.save(); ctx.globalAlpha = .78; ctx.drawImage(mascot, 1000, 8, 166, 203); ctx.restore(); }
     let y = 220;
     for (let rowIndex = 0; rowIndex < visibleRows.length; rowIndex += 1) {
       const row = visibleRows[rowIndex];
@@ -183,21 +190,20 @@ export default function TierListPage() {
   };
 
   return (
-    <section className={`tierlist-page theme-${isOrbital ? 'neon' : style}`}>
+    <section className="tierlist-page theme-neon">
       <div className="tierlist-hero">
         <div className="tierlist-hero-copy">
           <div className="tierlist-eyebrow"><Sparkles size={14} /> PERPS COMMUNITY RANKING</div>
           <h1>Perps <span>Tier List</span></h1>
           <p>Build and share your view of the onchain perps market.</p>
         </div>
-        <div className="tierlist-city-art" aria-hidden="true"><i>Ζ</i><b>◈</b><em>₿</em></div>
+        <div className="tierlist-mascot-wrap" aria-hidden="true"><img src="/zig-mascot-orb.png" alt="" /></div>
       </div>
 
       <div className="tierlist-controls">
         <div className="tier-category-tabs" role="tablist" aria-label="Ranking category">
           {CATEGORIES.map((item) => <button key={item.id} role="tab" aria-selected={categoryId === item.id} className={categoryId === item.id ? 'is-active' : ''} onClick={() => setCategoryId(item.id)}>{item.short}</button>)}
         </div>
-        {!isOrbital && <div className="tier-style-picker"><span>Preview style</span>{[['neon', 'Neon city'], ['arcade', 'Arcade'], ['terminal', 'Terminal']].map(([id, label]) => <button key={id} className={style === id ? 'is-active' : ''} onClick={() => setStyle(id)}>{label}</button>)}</div>}
       </div>
 
       <div className="tierlist-board">

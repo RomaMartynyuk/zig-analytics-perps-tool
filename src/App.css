@@ -2012,4 +2012,11 @@
 .app-shell.tierlist-mode { background: radial-gradient(ellipse at 72% 14%,rgba(48,69,112,.18),transparent 48%), #080d16; color: #f5f1ec; }
 .app-shell.tierlist-mode .sidebar { background: #10131c; box-shadow: 0 10px 40px rgba(0,0,0,.42); }
 .app-shell.tierlist-mode .sb-item:not([aria-current='true']):hover .sb-icon { color: #fff; }
+.app-shell.tierlist-mode .sb-indicator { background: #f52d63; }
+.app-shell.tierlist-mode .sb-item[aria-current='true'] .sb-icon { color: #fff; }
+.app-shell.tierlist-mode .header-brand .brand-title { color: #f5f1ec; }
+.app-shell.tierlist-mode .header-brand .brand-sub { color: #aaa3ad; }
+.app-shell.tierlist-mode .header-search .search-input { background: #15141c; color: #f5f1ec; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
+.app-shell.tierlist-mode .header-search .search-input::placeholder { color: #89838e; }
+.app-shell.tierlist-mode .header-search .search-btn { background: #f52d63; color: #fff; }
 .app-shell.tierlist-mode .main { min-height: calc(100vh - 56px); }
