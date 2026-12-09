@@ -11,7 +11,7 @@ The website stays on Vercel. Participant collection runs separately on a persist
 - Partial batches wait at least 60 seconds; errors wait 5 minutes; unsafe pagination waits 6 hours and needs investigation. Existing adapter rate limits/adaptive pacing stay intact.
 - A Neon singleton lease prevents competing worker hosts. It expires after 20 minutes and renews once per minute during active rounds. Failed renewal stops collection. The lease is released during idle waits; a finished worker sleeps until noon without continually waking Neon.
 - Completion is read from the exact protocol/date/methodology DB row. Completed days are not fetched again. Completion does **not** imply validated concentration: Arcus's missing candles still suppress protocol-wide HHI/Top metrics.
-- Default priority job selection is `arcus,lighter,variational`, validated against the existing active registry on each round. Variational reports unsupported and makes no trade requests. This job selection is not a second analytics universe.
+- Default selection is `top-volume`: the ten highest valid volumes from one latest canonical daily snapshot, using the active database registry, refreshed each round. Only verified historical adapters collect trades (currently Arcus, Lighter and Nado within this selection). Others report source limitations without requests. Explicit comma-separated slugs remain supported.
 
 ## Environment and migrations
 
@@ -20,7 +20,7 @@ Use Node22 LTS or Node24 and existing locked dependencies (`npm ci`). Supply ser
 ```dotenv
 DATABASE_URL=your_existing_Neon_connection_string
 PARTICIPATION_CHECKPOINT_DIR=/absolute/private/persistent/zig-participation
-PARTICIPATION_PROTOCOLS=arcus,lighter,variational
+PARTICIPATION_PROTOCOLS=top-volume
 # Optional initial first real trade day:
 # PARTICIPATION_START_DATE=YYYY-MM-DD
 ```
@@ -32,7 +32,7 @@ npm run db:migrate
 PARTICIPATION_CHECKPOINT_DIR=/absolute/private/persistent/zig-participation npm run participation:worker -- --dry-run
 ```
 
-Dry-run validates selection/dates and prints planned work, with **no network or writes**. It does not prove DB access, resume an existing start-date file or validate complete source coverage.
+Dry-run performs **no writes or trade requests**. `top-volume` requires DATABASE_URL and reads the canonical ranking from Neon; explicit slugs remain network-free. It does not resume an existing start-date file or validate complete source coverage. Locally use `node --env-file=.env.local scripts/participation-worker.js --dry-run`.
 
 ## Manual first round / continuous worker
 

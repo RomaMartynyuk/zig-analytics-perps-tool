@@ -8,6 +8,7 @@ import { getConfiguredProtocols } from '../server/protocolRegistry.js';
 import { acquireParticipationLease, renewParticipationLease, releaseParticipationLease,
   participationDayComplete, participationJobDays, participationWakeDelay, runParticipationRound, selectParticipationProtocols } from '../server/participationWorker.js';
 import { utcWindow } from '../server/participationMath.js';
+import { getTopVolumeParticipationUniverse } from '../server/participationUniverse.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const args = process.argv.slice(2);
@@ -15,16 +16,23 @@ if (args.some((arg) => !['--once', '--dry-run'].includes(arg))) throw new Error(
 const directory = process.env.PARTICIPATION_CHECKPOINT_DIR;
 if (!directory) throw new Error('PARTICIPATION_CHECKPOINT_DIR must point to a persistent private worker directory');
 const checkpointDir = resolve(directory);
-const requested = process.env.PARTICIPATION_PROTOCOLS || 'arcus,lighter,variational';
+const requested = process.env.PARTICIPATION_PROTOCOLS || 'top-volume';
 // This is a worker selection, NOT a second protocol registry. Validate it
 // against the live central registry on every round (including active flags).
-const protocols = () => selectParticipationProtocols(getConfiguredProtocols(), requested);
+const selection = async () => {
+  if (requested === 'top-volume') {
+    const universe = await getTopVolumeParticipationUniverse();
+    return { ...universe, protocols: universe.protocols.map((protocol) => ({ ...protocol, isActive: protocol.is_active })) };
+  }
+  return { protocols: selectParticipationProtocols(getConfiguredProtocols(), requested), rankingDate: null };
+};
 const proposedStart = process.env.PARTICIPATION_START_DATE || new Date(Date.now() - 86400000).toISOString().slice(0, 10);
 utcWindow(proposedStart);
 const log = (event) => console.log(JSON.stringify({ at: new Date().toISOString(), ...event }));
 if (args.includes('--dry-run')) {
-  log({ status: 'DRY_RUN_NO_NETWORK_NO_WRITES', triggerUtc: '12:00', startDay: proposedStart,
-    dueDays: participationJobDays(proposedStart), protocols: protocols().map((protocol) => protocol.slug),
+  const universe = await selection();
+  log({ status: requested === 'top-volume' ? 'DRY_RUN_DATABASE_READ_ONLY_NO_TRADE_REQUESTS' : 'DRY_RUN_NO_NETWORK_NO_WRITES', triggerUtc: '12:00', startDay: proposedStart,
+    dueDays: participationJobDays(proposedStart), rankingDate: universe.rankingDate, protocols: universe.protocols.map((protocol) => protocol.slug),
     checkpointDirectory: checkpointDir });
 } else {
   const sql = getSql();
@@ -86,7 +94,9 @@ if (args.includes('--dry-run')) {
         log({ status: 'BATCH_STARTED', protocol: slug, day });
       });
         try {
-          summary = await runParticipationRound({ protocols: protocols(), startDay, cooldowns,
+          const universe = await selection();
+          log({ status: 'UNIVERSE_SELECTED', rankingDate: universe.rankingDate, protocols: universe.protocols.map((protocol) => protocol.slug) });
+          summary = await runParticipationRound({ protocols: universe.protocols, startDay, cooldowns,
             completed: (slug, day) => participationDayComplete(sql, slug, day), runBatch, log, signal: abort.signal });
           log({ status: 'ROUND_FINISHED', ...summary });
           if (args.includes('--once') && summary.failed) process.exitCode = 1;

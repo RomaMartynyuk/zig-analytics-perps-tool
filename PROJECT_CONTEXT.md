@@ -238,6 +238,27 @@ Vercel Cron.
 
 ## Що далі (з незавершеного)
 
+### Оновлення 2026-10-09: учасники та концентрація топ-10
+
+- Participant-модуль тепер має `Top 10 by Volume` / `All tracked`. Топ береться
+  динамічно з активних `protocols` на одному останньому canonical daily Volume
+  snapshot через `server/participationUniverse.js`, не зі списку назв.
+- Існуючий endpoint concentration з `view=participation` приймає `scope`.
+  Worker за замовчуванням обирає `PARTICIPATION_PROTOCOLS=top-volume`.
+- Додано resumable Nado adapter: обидва mainnet execution wrappers,
+  dedup maker/taker, actual fills, cumulative quote-volume UTC reconciliation.
+  Реальна bounded QA: 2491 accepted, 0 rejected, повний день НЕ завершений.
+- Arcus/Lighter/Nado мають історичні adapters; Hyperliquid/edgeX потребують
+  ще не реалізованого durable capture; решта п’ять у поточному топі не мають
+  перевіреного публічного повного attributed source. Не називати це десятьма
+  готовими concentration інтеграціями.
+- Реальна API coverage за 2026-10-08: participants 0/10, concentration 0/10;
+  старі Arcus observations не підставляються. Worker не активовано, deploy
+  не робився. Деталі: `docs/participation-top10.md` та worker setup.
+- 161 тест пройшов; targeted lint пройшов; frontend build пройшов із
+  поточною копією source у чистій тимчасовій папці з locked dependencies.
+  Локальний root build має проблему залежностей `picomatch`, не коду модуля.
+
 1. Задеплоїти та перевірити на живому Vercel: очікування — 14 джерел volume
    і 12 джерел OI (Aster і GRVT не дають OI). Звірити суми з UI кожної біржі.
 2. Якщо QFEX/GRVT стабілізують публічні API — повернутись і замінити

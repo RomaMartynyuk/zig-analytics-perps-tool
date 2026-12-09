@@ -2,10 +2,11 @@ import { getConfiguredProtocols } from './protocolRegistry.js';
 import { collectN1Participation } from './n1ParticipationAdapter.js';
 import { collectArcusParticipation } from './arcusParticipationAdapter.js';
 import { collectLighterParticipation } from './lighterParticipationAdapter.js';
+import { collectNadoParticipation } from './nadoParticipationAdapter.js';
 import { participationUnavailableReason } from './participationCapabilities.js';
 
 // Adapter dispatch is keyed by stable slugs; protocol universe stays in registry.
-const ADAPTERS = { '01-exchange': collectN1Participation, arcus: collectArcusParticipation, lighter: collectLighterParticipation };
+const ADAPTERS = { '01-exchange': collectN1Participation, arcus: collectArcusParticipation, lighter: collectLighterParticipation, nado: collectNadoParticipation };
 export const getParticipationAdapterSlugs = () => Object.keys(ADAPTERS);
 export async function collectParticipation({ protocols = getConfiguredProtocols(), adapters = ADAPTERS, onResult = async () => {}, ...options } = {}) {
   const summary = { saved: [], partial: [], failed: [], unavailable: [], unavailableReasons: {} };

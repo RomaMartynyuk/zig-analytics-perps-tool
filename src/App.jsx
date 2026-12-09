@@ -18,6 +18,7 @@ import DailyResearchPage from './components/DailyResearchPage';
 import ProtocolResearchView from './components/ProtocolResearchView';
 import ResearchWatchlistPage from './components/ResearchWatchlistPage';
 import ProjectIcon from './components/ProjectIcon';
+import TierListPage from './components/TierListPage';
 
 import { formatUSD, formatPercent, formatTokenPrice } from './lib/format';
 import { useDerivativesData } from './hooks/useDerivativesData';
@@ -274,6 +275,8 @@ export default function App() {
               <PredictionsPage />
             ) : active === 'analytics' ? (
               <AnalyticsPage />
+            ) : active === 'tierlist' ? (
+              <TierListPage />
             ) : active === 'research' ? (
               <DailyResearchPage onOpenCase={(id) => openCase(id, 'research')} />
             ) : active === 'watchlist' ? (

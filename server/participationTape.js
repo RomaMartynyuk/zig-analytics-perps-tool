@@ -15,7 +15,7 @@ export function publicRequester(base, { fetchImpl = fetch, waitImpl = sleep, req
   let previous = 0;
   let intervalMs = requestDelayMs;
   performance.effectiveRequestDelayMs = intervalMs;
-  return async (path) => {
+  return async (path, init = {}) => {
     for (let attempt = 0; attempt < 4; attempt++) {
       if (Date.now() >= deadline) throw new Error('Collection budget reached before request retry; checkpoint preserved');
       const delay = intervalMs - (Date.now() - previous);
@@ -23,7 +23,7 @@ export function publicRequester(base, { fetchImpl = fetch, waitImpl = sleep, req
       previous = Date.now();
       performance.apiCalls++;
       try {
-        const response = await fetchImpl(`${base}${path}`, { signal: AbortSignal.timeout(15000) });
+        const response = await fetchImpl(`${base}${path}`, { ...init, signal: AbortSignal.timeout(15000) });
         if (!response.ok) {
           const error = new Error(`Public trade API HTTP ${response.status}`);
           error.status = response.status;
