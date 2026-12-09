@@ -6,11 +6,12 @@ import sourceProjects from '../data/projects.json';
 import './TierListPage.css';
 
 const ROWS = [
-  { id: 'S', name: 'Elite', hint: 'Top of the market', color: '#ff6b62' },
-  { id: 'A', name: 'Strong', hint: 'Leading contenders', color: '#ffad58' },
-  { id: 'B', name: 'Promising', hint: 'Worth watching', color: '#f4d35e' },
-  { id: 'C', name: 'Unproven', hint: 'Needs more time', color: '#78c99b' },
-  { id: 'D', name: 'Avoid', hint: 'Too many question marks', color: '#79a9e8' },
+  { id: 'S', name: 'Elite', hint: 'Top of the market', color: '#ffd46a' },
+  { id: 'A', name: 'Strong', hint: 'Leading contenders', color: '#55e6f4' },
+  { id: 'B', name: 'Promising', hint: 'Worth watching', color: '#ad78ff' },
+  { id: 'C', name: 'Unproven', hint: 'Needs more time', color: '#61e29c' },
+  { id: 'D', name: 'Weak', hint: 'Needs improvement', color: '#60a9ff' },
+  { id: 'F', name: 'Avoid', hint: 'Not recommended', color: '#ff777e' },
 ];
 const CATEGORIES = [
   { id: 'trading', title: 'Trading Experience', short: 'Trading', description: 'Rate execution, liquidity, fees and the overall trading experience.', mode: 'tiers' },
@@ -27,7 +28,7 @@ const projects = [
   ...sourceProjects.filter((p) => p.is_active !== false && p.category !== 'Trading execution'),
   ...MORE_PERPS.filter(([name]) => !KNOWN.has(name.toLowerCase())).map(([name, logoSlug]) => ({ name, category: 'Perps', logoSlug })),
 ].map((p, index) => ({ ...p, id: p.name, index }));
-const EMPTY_TIERS = () => ({ S: [], A: [], B: [], C: [], D: [] });
+const EMPTY_TIERS = () => ({ S: [], A: [], B: [], C: [], D: [], F: [] });
 const EMPTY_CATEGORY = () => ({ tiers: EMPTY_TIERS(), scores: {} });
 const INITIAL = () => Object.fromEntries(CATEGORIES.map(({ id }) => [id, EMPTY_CATEGORY()]));
 const SCORE_ROWS = [
@@ -39,7 +40,7 @@ const SCORE_ROWS = [
   { id: 'F', name: '0 · Not farming', hint: 'No points earned', min: 0, max: 0 },
 ];
 const scoreTier = (score) => SCORE_ROWS.find((row) => score >= row.min && score <= row.max)?.id || 'B';
-const scoreColor = (grade) => grade === 'F' ? '#777987' : ROWS.find((row) => row.id === grade)?.color || '#f4d35e';
+const scoreColor = (grade) => ROWS.find((row) => row.id === grade)?.color || '#ffd46a';
 
 export default function TierListPage() {
   const [categoryId, setCategoryId] = useState('trading');
@@ -48,6 +49,7 @@ export default function TierListPage() {
   const [dragged, setDragged] = useState(null);
   const [style, setStyle] = useState('neon');
   const category = CATEGORIES.find((item) => item.id === categoryId);
+  const isOrbital = categoryId === 'trading';
   const current = ratings[categoryId];
   const rankedIds = useMemo(() => new Set([...Object.values(current.tiers).flat().map((p) => p.id), ...Object.keys(current.scores)]), [current]);
   const pool = projects.filter((p) => !rankedIds.has(p.id) && p.name.toLowerCase().includes(query.toLowerCase()));
@@ -78,15 +80,16 @@ export default function TierListPage() {
       ? projects.filter((p) => current.scores[p.id] != null)
       : Object.values(current.tiers).flat();
     const width = 1200;
+    const orbitalExport = categoryId === 'trading';
     const cardCounts = visibleRows.map((row) => Math.max(1, getRowProjects(row).length));
     const rowHeights = cardCounts.map((count) => 42 + Math.ceil(count / 6) * 54);
-    const height = 270 + rowHeights.reduce((total, rowHeight) => total + rowHeight + 12, 0) + 70;
+    const height = orbitalExport ? 675 : 270 + rowHeights.reduce((total, rowHeight) => total + rowHeight + 12, 0) + 70;
     const canvas = document.createElement('canvas');
     canvas.width = width; canvas.height = height;
     const ctx = canvas.getContext('2d');
-    ctx.fillStyle = style === 'arcade' ? '#11101b' : style === 'terminal' ? '#101816' : '#17191d';
+    ctx.fillStyle = orbitalExport ? '#080d16' : style === 'arcade' ? '#11101b' : style === 'terminal' ? '#101816' : '#17191d';
     ctx.fillRect(0, 0, width, height);
-    ctx.fillStyle = style === 'arcade' ? '#d989ff' : style === 'terminal' ? '#78e1ad' : '#f18a68';
+    ctx.fillStyle = orbitalExport ? '#ffd46a' : style === 'arcade' ? '#d989ff' : style === 'terminal' ? '#78e1ad' : '#f18a68';
     ctx.font = '700 18px Arial'; ctx.fillText('ZIG ANALYTICS  /  PERPS RANKING', 64, 65);
     ctx.fillStyle = '#f5f1ec'; ctx.font = '700 50px Arial'; ctx.fillText(category.title, 64, 133);
     ctx.fillStyle = '#a29d97'; ctx.font = '20px Arial'; ctx.fillText(`${assigned.length} protocols ranked  ·  ${new Date().toLocaleDateString()}`, 64, 174);
@@ -96,6 +99,38 @@ export default function TierListPage() {
       if (!src) { resolve(); return; }
       const image = new Image(); image.crossOrigin = 'anonymous'; image.onload = () => { logoImages.set(project.id, image); resolve(); }; image.onerror = resolve; image.src = src;
     })));
+    if (orbitalExport) {
+      const cx = 600; const cy = 410;
+      [185, 265, 335].forEach((radius, index) => { ctx.beginPath(); ctx.arc(cx, cy, radius, 0, Math.PI * 2); ctx.strokeStyle = `rgba(173,198,235,${.2 - index * .045})`; ctx.setLineDash(index === 1 ? [5, 9] : []); ctx.lineWidth = 1; ctx.stroke(); });
+      ctx.setLineDash([]);
+      const positions = { S: { x: 480, y: 290, w: 240, h: 240, circle: true }, A: { x: 490, y: 190, w: 220, h: 108 }, B: { x: 908, y: 282, w: 238, h: 124 }, C: { x: 800, y: 505, w: 238, h: 124 }, D: { x: 162, y: 505, w: 238, h: 124 }, F: { x: 54, y: 282, w: 238, h: 124 } };
+      for (const row of visibleRows) {
+        const items = getRowProjects(row); const p = positions[row.id];
+        const grad = ctx.createLinearGradient(p.x, p.y, p.x + p.w, p.y + p.h); grad.addColorStop(0, 'rgba(255,255,255,.15)'); grad.addColorStop(.55, 'rgba(255,255,255,.06)'); grad.addColorStop(1, 'rgba(5,10,20,.94)');
+        ctx.fillStyle = grad; ctx.strokeStyle = row.color; ctx.lineWidth = row.id === 'S' ? 4 : 2;
+        if (p.circle) { ctx.beginPath(); ctx.arc(cx, cy, p.w / 2, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.shadowColor = 'rgba(255,204,83,.42)'; ctx.shadowBlur = 34; ctx.stroke(); ctx.shadowBlur = 0; }
+        else { ctx.beginPath(); ctx.roundRect(p.x, p.y, p.w, p.h, 18); ctx.fill(); ctx.shadowColor = row.color; ctx.shadowBlur = 18; ctx.stroke(); ctx.shadowBlur = 0; }
+        ctx.fillStyle = row.color; ctx.font = p.circle ? '700 65px Arial' : '700 36px Arial'; ctx.textAlign = 'center'; ctx.fillText(row.id, p.circle ? cx : p.x + 33, p.circle ? cy - 25 : p.y + 49);
+        ctx.fillStyle = '#f1f3f7'; ctx.font = '600 13px Arial'; ctx.fillText(p.circle ? 'ELITE · TOP TIER' : row.name.toUpperCase(), p.circle ? cx : p.x + 136, p.circle ? cy + 2 : p.y + 48);
+        ctx.textAlign = 'left';
+        const startX = p.circle ? p.x + 25 : p.x + 18; const startY = p.circle ? cy + 32 : p.y + 70;
+        if (items.length) items.slice(0, p.circle ? 3 : 2).forEach((project, index) => {
+          const x = startX + (p.circle ? (index % 2) * 104 : 0); const y = startY + (p.circle ? Math.floor(index / 2) * 42 : index * 27);
+          const image = logoImages.get(project.id);
+          if (image) { ctx.save(); ctx.beginPath(); ctx.arc(x + 11, y + 10, 10, 0, Math.PI * 2); ctx.clip(); ctx.drawImage(image, x + 1, y, 20, 20); ctx.restore(); }
+          else { ctx.fillStyle = '#d8e0ef'; ctx.beginPath(); ctx.arc(x + 11, y + 10, 10, 0, Math.PI * 2); ctx.fill(); }
+          ctx.fillStyle = '#f4f6fa'; ctx.font = '600 12px Arial'; ctx.fillText(project.name, x + 27, y + 14);
+        });
+        if (items.length > (p.circle ? 3 : 2)) { ctx.fillStyle = '#aeb9cb'; ctx.font = '11px Arial'; ctx.fillText(`+${items.length - (p.circle ? 3 : 2)} more`, startX + (p.circle ? 0 : 28), p.circle ? startY + 68 : p.y + p.h - 10); }
+        if (!items.length) { ctx.fillStyle = '#aeb9cb'; ctx.font = '11px Arial'; ctx.textAlign = 'center'; ctx.fillText('DROP A PROTOCOL', p.circle ? cx : p.x + p.w / 2, p.circle ? cy + 35 : p.y + 91); ctx.textAlign = 'left'; }
+      }
+      ctx.fillStyle = '#f5f1ec'; ctx.textAlign = 'left'; ctx.font = '700 18px Arial'; ctx.fillText('ZIG ANALYTICS  /  PERPS RANKING', 64, 56);
+      ctx.fillStyle = '#f5f1ec'; ctx.font = '700 34px Arial'; ctx.fillText('Trading Experience', 64, 112);
+      ctx.fillStyle = '#9ca9bd'; ctx.font = '16px Arial'; ctx.fillText(`${assigned.length} protocols ranked  ·  ${new Date().toLocaleDateString()}`, 64, 143);
+      ctx.fillStyle = '#9ca9bd'; ctx.font = '13px Arial'; ctx.fillText('LIQUIDITY  ·  EXECUTION  ·  FEES', 820, 653);
+      ctx.textAlign = 'left';
+      return new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+    }
     let y = 220;
     for (let rowIndex = 0; rowIndex < visibleRows.length; rowIndex += 1) {
       const row = visibleRows[rowIndex];
@@ -136,7 +171,7 @@ export default function TierListPage() {
   };
 
   return (
-    <section className={`tierlist-page theme-${style}`}>
+    <section className={`tierlist-page theme-${isOrbital ? 'neon' : style}`}>
       <div className="tierlist-hero">
         <div className="tierlist-hero-copy">
           <div className="tierlist-eyebrow"><Sparkles size={14} /> PERPS COMMUNITY RANKING</div>
@@ -150,7 +185,7 @@ export default function TierListPage() {
         <div className="tier-category-tabs" role="tablist" aria-label="Ranking category">
           {CATEGORIES.map((item) => <button key={item.id} role="tab" aria-selected={categoryId === item.id} className={categoryId === item.id ? 'is-active' : ''} onClick={() => setCategoryId(item.id)}>{item.short}</button>)}
         </div>
-        <div className="tier-style-picker"><span>Preview style</span>{[['neon', 'Neon city'], ['arcade', 'Arcade'], ['terminal', 'Terminal']].map(([id, label]) => <button key={id} className={style === id ? 'is-active' : ''} onClick={() => setStyle(id)}>{label}</button>)}</div>
+        {!isOrbital && <div className="tier-style-picker"><span>Preview style</span>{[['neon', 'Neon city'], ['arcade', 'Arcade'], ['terminal', 'Terminal']].map(([id, label]) => <button key={id} className={style === id ? 'is-active' : ''} onClick={() => setStyle(id)}>{label}</button>)}</div>}
       </div>
 
       <div className="tierlist-board">
@@ -158,20 +193,41 @@ export default function TierListPage() {
           <div><span className="tl-overline">{category.short.toUpperCase()} RANKING</span><h2>{category.title}</h2><p>{category.description}</p></div>
           <span className="tl-count">{rankedIds.size} / {projects.length} ranked</span>
         </div>
-        <div className="tierlist-rows">
-          {visibleRows.map((row) => {
-            const rowProjects = getRowProjects(row);
-            return <div className={`tier-row ${dragged ? 'tier-row-ready' : ''}`} key={row.id} onDragOver={(event) => event.preventDefault()} onDrop={() => moveProject(row.id)}>
-              <div className="tier-label" style={{ '--tier-color': category.mode === 'score' ? scoreColor(row.id) : row.color }}><strong>{row.id}</strong><span>{row.name}</span></div>
-              <div className="tier-dropzone">
-                {rowProjects.length ? rowProjects.map((project) => <div className={`tier-project ${category.mode === 'score' ? 'tier-project-scored' : ''}`} key={project.id} draggable onDragStart={() => setDragged(project)} onDragEnd={() => setDragged(null)}>
-                  <ProjectIcon name={project.name} index={project.index} size={30} logoSlug={project.logoSlug} /><span className="tier-project-name">{project.name}</span>
-                  {category.mode === 'score' && <label className="score-control"><input aria-label={`${project.name} score slider`} type="range" min="0" max="10000" step="10" value={Math.min(current.scores[project.id], 10000)} onChange={(event) => updateScore(project.id, event.target.value)} onDragStart={(event) => event.preventDefault()} /><input className="score-number" aria-label={`${project.name} points`} type="number" min="0" step="1" value={current.scores[project.id]} onChange={(event) => updateScore(project.id, event.target.value === '' ? 0 : event.target.value)} onDragStart={(event) => event.preventDefault()} /></label>}
-                </div>) : <span className="tier-placeholder">{row.hint} <span>Drop here</span></span>}
+        {isOrbital ? (
+          <div className="tierlist-orbit-stage">
+            <div className="orbit-glow" />
+            <div className="orbit-ring orbit-ring-one" />
+            <div className="orbit-ring orbit-ring-two" />
+            <div className="orbit-ring orbit-ring-three" />
+            <div className="orbit-center tier-orbit tier-orbit-s" onDragOver={(event) => event.preventDefault()} onDrop={() => moveProject('S')}>
+              <div className="orbit-tier-heading"><strong>S</strong><span>ELITE</span><b>TOP OF THE MARKET</b></div>
+              <div className="orbit-projects">{getRowProjects({ id: 'S' }).length ? getRowProjects({ id: 'S' }).map((project) => <div className="orbit-project" key={project.id} draggable onDragStart={() => setDragged(project)} onDragEnd={() => setDragged(null)}><ProjectIcon name={project.name} index={project.index} size={27} logoSlug={project.logoSlug} /><span>{project.name}</span></div>) : <span className="orbit-empty">Drop best trading venues here</span>}</div>
+            </div>
+            {ROWS.filter((row) => row.id !== 'S').map((row) => (
+              <div className={`orbit-satellite orbit-${row.id.toLowerCase()} ${dragged ? 'orbit-satellite-ready' : ''}`} key={row.id} onDragOver={(event) => event.preventDefault()} onDrop={() => moveProject(row.id)}>
+                <div className="orbit-tier-heading"><strong>{row.id}</strong><span>{row.name.toUpperCase()}</span></div>
+                <div className="orbit-projects">{getRowProjects(row).length ? getRowProjects(row).map((project) => <div className="orbit-project" key={project.id} draggable onDragStart={() => setDragged(project)} onDragEnd={() => setDragged(null)}><ProjectIcon name={project.name} index={project.index} size={26} logoSlug={project.logoSlug} /><span>{project.name}</span></div>) : <span className="orbit-empty">Drop protocol here</span>}</div>
               </div>
-            </div>;
-          })}
-        </div>
+            ))}
+            <div className="orbit-caption"><span>TRADING EXPERIENCE</span><i /> LIQUIDITY · EXECUTION · FEES
+            </div>
+          </div>
+        ) : (
+          <div className="tierlist-rows">
+            {visibleRows.map((row) => {
+              const rowProjects = getRowProjects(row);
+              return <div className={`tier-row ${dragged ? 'tier-row-ready' : ''}`} key={row.id} onDragOver={(event) => event.preventDefault()} onDrop={() => moveProject(row.id)}>
+                <div className="tier-label" style={{ '--tier-color': category.mode === 'score' ? scoreColor(row.id) : row.color }}><strong>{row.id}</strong><span>{row.name}</span></div>
+                <div className="tier-dropzone">
+                  {rowProjects.length ? rowProjects.map((project) => <div className={`tier-project ${category.mode === 'score' ? 'tier-project-scored' : ''}`} key={project.id} draggable onDragStart={() => setDragged(project)} onDragEnd={() => setDragged(null)}>
+                    <ProjectIcon name={project.name} index={project.index} size={30} logoSlug={project.logoSlug} /><span className="tier-project-name">{project.name}</span>
+                    {category.mode === 'score' && <label className="score-control"><input aria-label={`${project.name} score slider`} type="range" min="0" max="10000" step="10" value={Math.min(current.scores[project.id], 10000)} onChange={(event) => updateScore(project.id, event.target.value)} onDragStart={(event) => event.preventDefault()} /><input className="score-number" aria-label={`${project.name} points`} type="number" min="0" step="1" value={current.scores[project.id]} onChange={(event) => updateScore(project.id, event.target.value === '' ? 0 : event.target.value)} onDragStart={(event) => event.preventDefault()} /></label>}
+                  </div>) : <span className="tier-placeholder">{row.hint} <span>Drop here</span></span>}
+                </div>
+              </div>;
+            })}
+          </div>
+        )}
         <div className="tierlist-pool" onDragOver={(event) => event.preventDefault()} onDrop={() => moveProject('pool')}>
           <div className="pool-head"><div><span className="tl-overline">THE PROTOCOL POOL</span><h3>Unranked perps <span>{pool.length}</span></h3></div><label className="pool-search"><Search size={16} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Find a protocol" /></label></div>
           <div className="pool-list">{pool.length ? pool.map((project) => <button className="pool-project" key={project.id} draggable onDragStart={() => setDragged(project)} onDragEnd={() => setDragged(null)} title={`Drag ${project.name} into a tier`}>
