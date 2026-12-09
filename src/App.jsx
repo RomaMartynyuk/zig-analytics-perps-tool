@@ -251,7 +251,7 @@ export default function App() {
   const closeCase = () => { window.history.replaceState(null, '', window.location.pathname + window.location.search); setResearchCaseId(null); setActive(researchReturnPage); };
 
   return (
-    <div className={`app-shell ${active === 'predictions' ? 'points-lab-mode' : ''}`}>
+    <div className={`app-shell ${active === 'predictions' ? 'points-lab-mode' : ''} ${active === 'tierlist' ? 'tierlist-mode' : ''}`}>
       <Sidebar active={active === 'research-case' ? researchReturnPage : active} onChange={changePage} />
 
       <main className="main">

@@ -87,8 +87,16 @@ export default function TierListPage() {
     const canvas = document.createElement('canvas');
     canvas.width = width; canvas.height = height;
     const ctx = canvas.getContext('2d');
-    ctx.fillStyle = orbitalExport ? '#080d16' : style === 'arcade' ? '#11101b' : style === 'terminal' ? '#101816' : '#17191d';
+    const background = ctx.createRadialGradient(width * .52, height * .48, 35, width * .52, height * .48, width * .72);
+    background.addColorStop(0, orbitalExport ? '#152039' : '#27202c');
+    background.addColorStop(1, orbitalExport ? '#070b12' : style === 'arcade' ? '#11101b' : style === 'terminal' ? '#101816' : '#17191d');
+    ctx.fillStyle = background;
     ctx.fillRect(0, 0, width, height);
+    if (orbitalExport) {
+      ctx.strokeStyle = 'rgba(142,171,218,.055)'; ctx.lineWidth = 1;
+      for (let x = 0; x < width; x += 36) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke(); }
+      for (let y = 0; y < height; y += 36) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke(); }
+    }
     ctx.fillStyle = orbitalExport ? '#ffd46a' : style === 'arcade' ? '#d989ff' : style === 'terminal' ? '#78e1ad' : '#f18a68';
     ctx.font = '700 18px Arial'; ctx.fillText('ZIG ANALYTICS  /  PERPS RANKING', 64, 65);
     ctx.fillStyle = '#f5f1ec'; ctx.font = '700 50px Arial'; ctx.fillText(category.title, 64, 133);
@@ -100,8 +108,8 @@ export default function TierListPage() {
       const image = new Image(); image.crossOrigin = 'anonymous'; image.onload = () => { logoImages.set(project.id, image); resolve(); }; image.onerror = resolve; image.src = src;
     })));
     if (orbitalExport) {
-      const cx = 600; const cy = 410;
-      [185, 265, 335].forEach((radius, index) => { ctx.beginPath(); ctx.arc(cx, cy, radius, 0, Math.PI * 2); ctx.strokeStyle = `rgba(173,198,235,${.2 - index * .045})`; ctx.setLineDash(index === 1 ? [5, 9] : []); ctx.lineWidth = 1; ctx.stroke(); });
+      const cx = 600; const cy = 380;
+      [180, 250, 290].forEach((radius, index) => { ctx.beginPath(); ctx.arc(cx, cy, radius, 0, Math.PI * 2); ctx.strokeStyle = `rgba(173,198,235,${.2 - index * .045})`; ctx.setLineDash(index === 1 ? [5, 9] : []); ctx.lineWidth = 1; ctx.stroke(); });
       ctx.setLineDash([]);
       const positions = { S: { x: 480, y: 290, w: 240, h: 240, circle: true }, A: { x: 490, y: 190, w: 220, h: 108 }, B: { x: 908, y: 282, w: 238, h: 124 }, C: { x: 800, y: 505, w: 238, h: 124 }, D: { x: 162, y: 505, w: 238, h: 124 }, F: { x: 54, y: 282, w: 238, h: 124 } };
       for (const row of visibleRows) {
@@ -160,14 +168,12 @@ export default function TierListPage() {
   };
   const downloadImage = async () => {
     const blob = await drawShareImage(); if (!blob) return;
-    const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = `zig-${categoryId}-tier-list.png`; link.click(); URL.revokeObjectURL(link.href);
+    const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = `zig-${categoryId}-tier-list.png`; document.body.appendChild(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   };
   const shareImage = async () => {
-    const blob = await drawShareImage(); if (!blob) return;
-    const file = new File([blob], `zig-${categoryId}-tier-list.png`, { type: 'image/png' });
-    if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: `${category.title} ranking`, text: 'My perps ranking' }); return; }
+    const tweet = `My ${category.title} ranking on Zig Analytics #Perps`;
+    window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(tweet)}`, '_blank', 'noopener,noreferrer');
     await downloadImage();
-    window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(`My ${category.title} ranking from Zig Analytics — attaching the downloaded image.`)}`, '_blank', 'noopener,noreferrer');
   };
 
   return (
@@ -249,7 +255,7 @@ export default function TierListPage() {
         </div>
         <div className="share-actions-wrap">
           <div className="share-actions"><button className="tl-button tl-button-quiet" onClick={resetCategory}><RotateCcw size={15} /> Reset ranking</button><button className="tl-button tl-button-quiet" onClick={downloadImage}><Download size={16} /> Download PNG</button><button className="tl-button tl-button-primary" onClick={shareImage}><Share2 size={16} /> Share on X</button></div>
-          <p>Your current {category.title} ranking will be exported as a high-quality image with Zig Analytics branding.</p>
+          <p>Download creates a full-size PNG. Share on X opens a post and downloads the image so you can attach it there.</p>
         </div>
       </div>
     </section>

@@ -83,13 +83,13 @@
 .theme-neon .tier-style-picker { background: transparent; border: 0; }
 .theme-neon .tier-style-picker button { border: 1px solid rgba(255,255,255,.09); }
 .theme-neon .tier-style-picker button.is-active { color: white; border-color: #f12c70; background: rgba(240,37,107,.16); }
-.theme-neon .tierlist-board { display: grid; grid-template-columns: minmax(0,1fr) 310px; grid-template-areas: 'head pool' 'rows pool'; gap: 0 12px; overflow: visible; border: 0; background: transparent; }
+.theme-neon .tierlist-board { display: grid; grid-template-columns: minmax(0,1fr) 310px; grid-template-rows: 150px 650px; grid-template-areas: 'head pool' 'rows pool'; gap: 0 12px; overflow: visible; border: 0; background: transparent; }
 .theme-neon .tierlist-board-head { grid-area: head; padding: 18px 20px 13px; border: 1px solid rgba(255,255,255,.08); border-bottom: 0; border-radius: 16px 0 0 0; background: #15141a; }
 .theme-neon .tierlist-board-head h2 { font-size: 19px; }
 .theme-neon .tierlist-board-head p { max-width: 530px; }
 .theme-neon .tl-count { background: rgba(244,45,112,.12); color: #f8a7c0; }
 .theme-neon .tierlist-rows { grid-area: rows; padding: 0 0 12px; border: 1px solid rgba(255,255,255,.08); border-top: 0; border-radius: 0 0 0 16px; background: #15141a; }
-.theme-neon .tierlist-orbit-stage { grid-area: rows; position: relative; width: 100%; max-width: 900px; height: 650px; margin: 0 auto; overflow: hidden; isolation: isolate; border: 1px solid rgba(255,255,255,.08); border-top: 0; border-radius: 0 0 0 16px; background: radial-gradient(ellipse at 50% 48%,rgba(22,37,64,.38),transparent 53%), linear-gradient(145deg,#0a0d16,#0d111a 48%,#090c14); }
+.theme-neon .tierlist-orbit-stage { grid-area: rows; align-self: start; position: relative; width: 100%; max-width: 900px; height: 650px; margin: 0 auto; overflow: hidden; isolation: isolate; border: 1px solid rgba(255,255,255,.08); border-top: 0; border-radius: 0 0 0 16px; background: radial-gradient(ellipse at 50% 48%,rgba(22,37,64,.38),transparent 53%), linear-gradient(145deg,#0a0d16,#0d111a 48%,#090c14); }
 .theme-neon .tierlist-orbit-stage::before { content: ''; position: absolute; inset: 0; z-index: -1; opacity: .22; background-image: linear-gradient(rgba(136,165,208,.14) 1px,transparent 1px),linear-gradient(90deg,rgba(136,165,208,.14) 1px,transparent 1px); background-size: 36px 36px; mask-image: radial-gradient(ellipse at center,#000 15%,transparent 76%); }
 .orbit-glow { position: absolute; inset: 20% 20%; z-index: -1; border-radius: 50%; background: radial-gradient(circle,rgba(255,198,84,.12),rgba(74,125,204,.07) 34%,transparent 69%); filter: blur(24px); }
 .orbit-ring { position: absolute; left: 50%; top: 50%; border: 1px solid rgba(167,197,245,.13); border-radius: 50%; transform: translate(-50%,-50%); pointer-events: none; }
@@ -131,7 +131,7 @@
 .theme-neon .tier-placeholder { color: #b9b2bd; }
 .theme-neon .tier-project { background: rgba(11,12,18,.82); border-color: rgba(255,255,255,.1); box-shadow: 0 5px 14px rgba(0,0,0,.18); }
 .theme-neon .tier-project:hover, .theme-neon .pool-project:hover { border-color: var(--tl-accent); box-shadow: 0 0 15px rgba(242,39,113,.18); }
-.theme-neon .tierlist-pool { grid-area: pool; align-self: stretch; margin: 0; padding: 18px 14px; border: 1px solid rgba(255,255,255,.08); border-radius: 0 16px 16px 0; background: #17161d; }
+.theme-neon .tierlist-pool { grid-area: pool; grid-row: 1 / span 2; align-self: start; height: 800px; min-height: 0; max-height: 800px; overflow-y: auto; margin: 0; padding: 18px 14px; border: 1px solid rgba(255,255,255,.08); border-radius: 0 16px 16px 0; background: #17161d; }
 .theme-neon .pool-head { flex-direction: column-reverse; align-items: stretch; gap: 14px; }
 .theme-neon .pool-head h3 { font-size: 16px; }
 .theme-neon .pool-search { border: 1px solid rgba(255,255,255,.1); border-radius: 9px; }
@@ -162,10 +162,10 @@
 .theme-neon .tl-button-primary { color: #fff; box-shadow: 0 0 22px rgba(244,37,112,.2); }
 .theme-neon .tl-button-quiet { background: #17161e; }
 @media (max-width: 900px) {
-  .theme-neon .tierlist-board { grid-template-columns: minmax(0,1fr); grid-template-areas: 'head' 'rows' 'pool'; gap: 0; }
+  .theme-neon .tierlist-board { grid-template-columns: minmax(0,1fr); grid-template-rows: auto auto auto; grid-template-areas: 'head' 'rows' 'pool'; gap: 0; }
   .theme-neon .tierlist-board-head { border-radius: 15px 15px 0 0; }
   .theme-neon .tierlist-orbit-stage, .theme-neon .tierlist-rows { border-radius: 0 0 15px 15px; }
-  .theme-neon .tierlist-pool { margin: 12px 0 0; border-radius: 15px; }
+  .theme-neon .tierlist-pool { grid-row: auto; height: auto; max-height: 380px; margin: 12px 0 0; border-radius: 15px; }
   .theme-neon .pool-head { flex-direction: row; align-items: center; }
   .theme-neon .pool-list { grid-template-columns: repeat(5,minmax(0,1fr)); }
 }
