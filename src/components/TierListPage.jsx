@@ -46,7 +46,7 @@ export default function TierListPage() {
   const [ratings, setRatings] = useState(INITIAL);
   const [query, setQuery] = useState('');
   const [dragged, setDragged] = useState(null);
-  const [style, setStyle] = useState('editorial');
+  const [style, setStyle] = useState('neon');
   const category = CATEGORIES.find((item) => item.id === categoryId);
   const current = ratings[categoryId];
   const rankedIds = useMemo(() => new Set([...Object.values(current.tiers).flat().map((p) => p.id), ...Object.keys(current.scores)]), [current]);
@@ -143,19 +143,14 @@ export default function TierListPage() {
           <h1>Perps <span>Tier List</span></h1>
           <p>Build and share your view of the onchain perps market.</p>
         </div>
-        <div className="tierlist-hero-art" aria-hidden="true"><span>PERPS</span><b>↗</b></div>
-        <div className="tierlist-actions">
-          <button className="tl-button tl-button-quiet" onClick={resetCategory}><RotateCcw size={15} /> Reset</button>
-          <button className="tl-button tl-button-quiet" onClick={downloadImage}><Download size={15} /> Download PNG</button>
-          <button className="tl-button tl-button-primary" onClick={shareImage}><Share2 size={15} /> Share on X</button>
-        </div>
+        <div className="tierlist-city-art" aria-hidden="true"><i>Ζ</i><b>◈</b><em>₿</em></div>
       </div>
 
       <div className="tierlist-controls">
         <div className="tier-category-tabs" role="tablist" aria-label="Ranking category">
           {CATEGORIES.map((item) => <button key={item.id} role="tab" aria-selected={categoryId === item.id} className={categoryId === item.id ? 'is-active' : ''} onClick={() => setCategoryId(item.id)}>{item.short}</button>)}
         </div>
-        <div className="tier-style-picker"><span>Preview style</span>{[['editorial', 'Editorial'], ['arcade', 'Arcade'], ['terminal', 'Terminal']].map(([id, label]) => <button key={id} className={style === id ? 'is-active' : ''} onClick={() => setStyle(id)}>{label}</button>)}</div>
+        <div className="tier-style-picker"><span>Preview style</span>{[['neon', 'Neon city'], ['arcade', 'Arcade'], ['terminal', 'Terminal']].map(([id, label]) => <button key={id} className={style === id ? 'is-active' : ''} onClick={() => setStyle(id)}>{label}</button>)}</div>
       </div>
 
       <div className="tierlist-board">
@@ -183,6 +178,22 @@ export default function TierListPage() {
             <ProjectIcon name={project.name} index={project.index} size={30} logoSlug={project.logoSlug} /><span>{project.name}</span><ArrowDownToLine size={14} className="pool-drag-icon" />
           </button>) : <div className="pool-empty">{query ? 'No protocols match your search.' : 'All protocols are ranked. Drag one here to unrank it.'}</div>}</div>
           <div className="pool-tip">Drag exchanges into a tier. For Points, adjust the slider or enter an exact value; 1,000+ is S.</div>
+        </div>
+      </div>
+      <div className="tier-share-panel">
+        <div className="share-preview-wrap">
+          <div className="share-preview-label"><span className="preview-eye">◉</span> SHAREABLE PREVIEW</div>
+          <div className="share-preview-card">
+            <div className="share-preview-rows">{visibleRows.map((row) => <div className="share-preview-row" key={row.id}>
+              <strong style={{ '--tier-color': category.mode === 'score' ? scoreColor(row.id) : row.color }}>{row.id}</strong>
+              <div>{getRowProjects(row).slice(0, 5).map((project) => <ProjectIcon key={project.id} name={project.name} index={project.index} size={22} logoSlug={project.logoSlug} />)}</div>
+            </div>)}</div>
+            <div className="share-preview-brand"><span>Z</span><b>ZigAnalytics</b><strong>{category.title}</strong><small>{category.short} · {rankedIds.size} ranked</small></div>
+          </div>
+        </div>
+        <div className="share-actions-wrap">
+          <div className="share-actions"><button className="tl-button tl-button-quiet" onClick={resetCategory}><RotateCcw size={15} /> Reset ranking</button><button className="tl-button tl-button-quiet" onClick={downloadImage}><Download size={16} /> Download PNG</button><button className="tl-button tl-button-primary" onClick={shareImage}><Share2 size={16} /> Share on X</button></div>
+          <p>Your current {category.title} ranking will be exported as a high-quality image with Zig Analytics branding.</p>
         </div>
       </div>
     </section>
