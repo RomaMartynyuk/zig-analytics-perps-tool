@@ -80,7 +80,7 @@
 .theme-neon .tier-style-picker { background: transparent; border: 0; }
 .theme-neon .tier-style-picker button { border: 1px solid rgba(255,255,255,.09); }
 .theme-neon .tier-style-picker button.is-active { color: white; border-color: #f12c70; background: rgba(240,37,107,.16); }
-.theme-neon .tierlist-board { display: grid; grid-template-columns: minmax(0,1fr) 310px; grid-template-rows: 150px 650px; grid-template-areas: 'head pool' 'rows pool'; gap: 0 12px; overflow: visible; border: 0; background: transparent; }
+.theme-neon .tierlist-board { display: grid; grid-template-columns: minmax(0,1fr) 310px; grid-template-rows: 650px; grid-template-areas: 'rows pool'; gap: 0 12px; overflow: visible; border: 0; background: transparent; }
 .theme-neon .tierlist-board-head { grid-area: head; padding: 18px 20px 13px; border: 1px solid rgba(255,255,255,.08); border-bottom: 0; border-radius: 16px 0 0 0; background: #15141a; }
 .theme-neon .tierlist-board-head h2 { font-size: 19px; }
 .theme-neon .tierlist-board-head p { max-width: 530px; }
@@ -104,10 +104,15 @@
 .tier-orbit-s .orbit-tier-heading strong { font-size: 56px; }
 .tier-orbit-s .orbit-tier-heading span { font-size: 12px; }
 .orbit-projects { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px; width: 100%; }
+.tier-orbit-s .orbit-projects, .orbit-satellite .orbit-projects { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-content: start; gap: 5px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.18) transparent; }
+.tier-orbit-s .orbit-projects { max-height: 116px; }
+.orbit-satellite .orbit-projects { max-height: 95px; }
 .orbit-project { display: flex; align-items: center; gap: 7px; max-width: 100%; padding: 6px 9px; border: 1px solid rgba(255,255,255,.12); border-radius: 10px; background: rgba(3,7,14,.55); color: #f3f5fa; font-size: 11px; font-weight: 600; cursor: grab; }
+.tier-orbit-s .orbit-project, .orbit-satellite .orbit-project { min-width: 0; width: 100%; padding: 5px 6px; gap: 5px; font-size: 10px; }
+.tier-orbit-s .orbit-project .project-icon, .orbit-satellite .orbit-project .project-icon { flex: 0 0 auto; width: 20px; height: 20px; }
 .orbit-project span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .orbit-empty { color: rgba(239,229,204,.58); font-size: 10px; text-align: center; }
-.orbit-satellite { --orbit-color: #65e0ef; position: absolute; z-index: 2; display: flex; flex-direction: column; justify-content: center; min-height: 104px; width: clamp(176px,30%,235px); padding: 13px; border: 1px solid color-mix(in srgb,var(--orbit-color) 48%,rgba(255,255,255,.2)); border-radius: 17px; background: linear-gradient(145deg,rgba(255,255,255,.12),rgba(255,255,255,.035) 48%,rgba(8,12,22,.84)); backdrop-filter: blur(14px); box-shadow: 0 14px 36px rgba(0,0,0,.28),inset 0 0 24px color-mix(in srgb,var(--orbit-color) 8%,transparent); transition: border-color .2s,box-shadow .2s,transform .2s; }
+.orbit-satellite { --orbit-color: #65e0ef; position: absolute; z-index: 2; display: flex; flex-direction: column; justify-content: center; height: 158px; min-height: 0; width: clamp(176px,30%,235px); padding: 13px; border: 1px solid color-mix(in srgb,var(--orbit-color) 48%,rgba(255,255,255,.2)); border-radius: 17px; background: linear-gradient(145deg,rgba(255,255,255,.12),rgba(255,255,255,.035) 48%,rgba(8,12,22,.84)); backdrop-filter: blur(14px); box-shadow: 0 14px 36px rgba(0,0,0,.28),inset 0 0 24px color-mix(in srgb,var(--orbit-color) 8%,transparent); transition: border-color .2s,box-shadow .2s,transform .2s; }
 .orbit-satellite-ready { border-color: color-mix(in srgb,var(--orbit-color) 78%,white); box-shadow: 0 0 24px color-mix(in srgb,var(--orbit-color) 19%,transparent); }
 .orbit-a { --orbit-color: #55e6f4; left: 50%; top: 5%; transform: translateX(-50%); }
 .orbit-b { --orbit-color: #ad78ff; right: 2%; top: 29%; }
@@ -128,7 +133,7 @@
 .theme-neon .tier-placeholder { color: #b9b2bd; }
 .theme-neon .tier-project { background: rgba(11,12,18,.82); border-color: rgba(255,255,255,.1); box-shadow: 0 5px 14px rgba(0,0,0,.18); }
 .theme-neon .tier-project:hover, .theme-neon .pool-project:hover { border-color: var(--tl-accent); box-shadow: 0 0 15px rgba(242,39,113,.18); }
-.theme-neon .tierlist-pool { grid-area: pool; grid-row: 1 / span 2; align-self: start; height: 800px; min-height: 0; max-height: 800px; overflow-y: auto; margin: 0; padding: 18px 14px; border: 1px solid rgba(255,255,255,.08); border-radius: 0 16px 16px 0; background: #17161d; }
+.theme-neon .tierlist-pool { grid-area: pool; grid-row: 1; align-self: start; height: 650px; min-height: 0; max-height: 650px; overflow-y: auto; margin: 0; padding: 18px 14px; border: 1px solid rgba(255,255,255,.08); border-radius: 16px; background: #17161d; }
 .theme-neon .pool-head { flex-direction: column-reverse; align-items: stretch; gap: 14px; }
 .theme-neon .pool-head h3 { font-size: 16px; }
 .theme-neon .pool-search { border: 1px solid rgba(255,255,255,.1); border-radius: 9px; }
@@ -145,6 +150,7 @@
 .share-preview-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .share-preview-row strong { display: grid; place-items: center; width: 23px; height: 21px; flex: 0 0 auto; border-radius: 4px; color: #141319; background: var(--tier-color); font-size: 11px; }
 .share-preview-row>div { display: flex; gap: 3px; min-width: 0; }
+.share-preview-row small { align-self: center; color: #c2bac5; font-size: 8px; font-weight: 700; }
 .share-preview-row .project-icon { width: 22px; height: 22px; border-radius: 5px; }
 .share-preview-brand { display: flex; flex-direction: column; justify-content: center; padding-left: 8px; border-left: 1px solid rgba(255,255,255,.1); }
 .share-preview-brand span { color: #ff2d78; font-size: 21px; font-weight: 700; }
@@ -159,10 +165,9 @@
 .theme-neon .tl-button-primary { color: #fff; box-shadow: 0 0 22px rgba(244,37,112,.2); }
 .theme-neon .tl-button-quiet { background: #17161e; }
 @media (max-width: 900px) {
-  .theme-neon .tierlist-board { grid-template-columns: minmax(0,1fr); grid-template-rows: auto auto auto; grid-template-areas: 'head' 'rows' 'pool'; gap: 0; }
-  .theme-neon .tierlist-board-head { border-radius: 15px 15px 0 0; }
+  .theme-neon .tierlist-board { grid-template-columns: minmax(0,1fr); grid-template-rows: auto auto; grid-template-areas: 'rows' 'pool'; gap: 12px; }
   .theme-neon .tierlist-orbit-stage, .theme-neon .tierlist-rows { border-radius: 0 0 15px 15px; }
-  .theme-neon .tierlist-pool { grid-row: auto; height: auto; max-height: 380px; margin: 12px 0 0; border-radius: 15px; }
+  .theme-neon .tierlist-pool { grid-row: auto; height: auto; max-height: 380px; margin: 0; border-radius: 15px; }
   .theme-neon .pool-head { flex-direction: row; align-items: center; }
   .theme-neon .pool-list { grid-template-columns: repeat(5,minmax(0,1fr)); }
 }
@@ -185,9 +190,8 @@
   .tier-style-picker { flex-wrap: wrap; }
   .tierlist-actions { flex-wrap: wrap; }
   .score-control { flex-basis: 100%; margin-left: 38px; }
-  .theme-neon .tierlist-board { grid-template-columns: minmax(0,1fr); grid-template-areas: 'head' 'rows' 'pool'; gap: 0; }
-  .theme-neon .tierlist-board-head { border-radius: 14px 14px 0 0; }
-  .theme-neon .tierlist-pool { margin: 10px 0 0; border-radius: 14px; }
+  .theme-neon .tierlist-board { grid-template-columns: minmax(0,1fr); grid-template-rows: auto auto; grid-template-areas: 'rows' 'pool'; gap: 10px; }
+  .theme-neon .tierlist-pool { margin: 0; border-radius: 14px; }
   .theme-neon .tierlist-rows { border-radius: 0 0 14px 14px; }
   .tier-share-panel { grid-template-columns: 1fr; }
   .theme-neon .tierlist-mascot-wrap { right: -30px; width: 145px; opacity: .62; }
@@ -195,10 +199,10 @@
   .theme-neon .tier-category-tabs button { min-width: 0; font-size: 9px; }
   .theme-neon .tierlist-controls { gap: 7px; }
   .theme-neon .tierlist-orbit-stage { height: 590px; }
-  .theme-neon .tier-orbit-s { width: 36%; }
+  .theme-neon .tier-orbit-s { width: 34%; }
   .theme-neon .tier-orbit-s .orbit-tier-heading strong { font-size: 43px; }
   .theme-neon .tier-orbit-s .orbit-tier-heading { margin-bottom: 10px; }
-  .theme-neon .orbit-satellite { width: 31%; min-height: 92px; padding: 8px; border-radius: 12px; }
+  .theme-neon .orbit-satellite { width: 28%; height: 140px; min-height: 0; padding: 8px; border-radius: 12px; }
   .theme-neon .orbit-satellite .orbit-tier-heading { gap: 6px; margin-bottom: 5px; }
   .theme-neon .orbit-satellite .orbit-tier-heading strong { font-size: 18px; }
   .theme-neon .orbit-satellite .orbit-tier-heading span { font-size: 7px; }

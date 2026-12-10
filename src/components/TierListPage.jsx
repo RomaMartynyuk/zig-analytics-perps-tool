@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ArrowDownToLine, Download, RotateCcw, Search, Share2, Sparkles } from 'lucide-react';
+import { ArrowDownToLine, Download, RotateCcw, Search, Share2 } from 'lucide-react';
 import ProjectIcon from './ProjectIcon';
 import { getLogoUrl } from '../lib/projectLogos';
 import sourceProjects from '../data/projects.json';
@@ -78,12 +78,18 @@ export default function TierListPage() {
     const assigned = category.mode === 'score'
       ? projects.filter((p) => current.scores[p.id] != null)
       : Object.values(current.tiers).flat();
-    const width = 1200;
+    const width = 1440;
     const pixelScale = 2;
     const orbitalExport = categoryId === 'trading';
+    const orbitCardHeight = (count) => Math.max(150, 82 + Math.ceil(count / 2) * 28);
+    const centerSize = Math.max(300, 82 + Math.ceil(getRowProjects({ id: 'S' }).length / 2) * 56);
+    const aHeight = orbitCardHeight(getRowProjects({ id: 'A' }).length);
+    const orbitCenterY = 150 + aHeight + 20 + centerSize / 2;
+    const orbitLowerY = orbitCenterY + centerSize / 2 + 24;
+    const lowerCardsHeight = Math.max(orbitCardHeight(getRowProjects({ id: 'C' }).length), orbitCardHeight(getRowProjects({ id: 'D' }).length));
     const cardCounts = visibleRows.map((row) => Math.max(1, getRowProjects(row).length));
     const rowHeights = cardCounts.map((count) => 42 + Math.ceil(count / 6) * 54);
-    const height = orbitalExport ? 675 : 270 + rowHeights.reduce((total, rowHeight) => total + rowHeight + 12, 0) + 70;
+    const height = orbitalExport ? Math.max(900, orbitLowerY + lowerCardsHeight + 58) : 270 + rowHeights.reduce((total, rowHeight) => total + rowHeight + 12, 0) + 70;
     const canvas = document.createElement('canvas');
     canvas.width = width * pixelScale; canvas.height = height * pixelScale;
     const ctx = canvas.getContext('2d');
@@ -115,39 +121,57 @@ export default function TierListPage() {
       const image = new Image(); image.onload = () => resolve(image); image.onerror = () => resolve(null); image.src = '/zig-mascot-orb.png';
     });
     if (orbitalExport) {
-      const cx = 600; const cy = 380;
-      [180, 250, 290].forEach((radius, index) => { ctx.beginPath(); ctx.arc(cx, cy, radius, 0, Math.PI * 2); ctx.strokeStyle = `rgba(173,198,235,${.2 - index * .045})`; ctx.setLineDash(index === 1 ? [5, 9] : []); ctx.lineWidth = 1; ctx.stroke(); });
+      const cx = 720; const cy = orbitCenterY;
+      const sideHeight = Math.max(orbitCardHeight(getRowProjects({ id: 'B' }).length), orbitCardHeight(getRowProjects({ id: 'F' }).length));
+      const outerRadius = Math.min(650, height - cy - 24);
+      [centerSize / 2 + 45, Math.min(outerRadius * .72, 440), outerRadius].forEach((radius, index) => { ctx.beginPath(); ctx.arc(cx, cy, radius, 0, Math.PI * 2); ctx.strokeStyle = `rgba(173,198,235,${.2 - index * .045})`; ctx.setLineDash(index === 1 ? [5, 9] : []); ctx.lineWidth = 1; ctx.stroke(); });
       ctx.setLineDash([]);
-      const positions = { S: { x: 480, y: 260, w: 240, h: 240, circle: true }, A: { x: 490, y: 150, w: 220, h: 108 }, B: { x: 908, y: 270, w: 238, h: 124 }, C: { x: 800, y: 505, w: 238, h: 124 }, D: { x: 162, y: 505, w: 238, h: 124 }, F: { x: 54, y: 270, w: 238, h: 124 } };
+      const positions = {
+        S: { x: cx - centerSize / 2, y: cy - centerSize / 2, w: centerSize, h: centerSize, circle: true },
+        A: { x: cx - 180, y: 150, w: 360, h: aHeight },
+        B: { x: width - 350, y: cy - sideHeight / 2, w: 310, h: orbitCardHeight(getRowProjects({ id: 'B' }).length) },
+        F: { x: 40, y: cy - sideHeight / 2, w: 310, h: orbitCardHeight(getRowProjects({ id: 'F' }).length) },
+        C: { x: cx + 145, y: orbitLowerY, w: 310, h: orbitCardHeight(getRowProjects({ id: 'C' }).length) },
+        D: { x: cx - 455, y: orbitLowerY, w: 310, h: orbitCardHeight(getRowProjects({ id: 'D' }).length) },
+      };
       for (const row of visibleRows) {
         const items = getRowProjects(row); const p = positions[row.id];
         const grad = ctx.createLinearGradient(p.x, p.y, p.x + p.w, p.y + p.h); grad.addColorStop(0, 'rgba(255,255,255,.15)'); grad.addColorStop(.55, 'rgba(255,255,255,.06)'); grad.addColorStop(1, 'rgba(5,10,20,.94)');
         ctx.fillStyle = grad; ctx.strokeStyle = row.color; ctx.lineWidth = row.id === 'S' ? 4 : 2;
         if (p.circle) {
           ctx.beginPath(); ctx.arc(cx, cy, p.w / 2, 0, Math.PI * 2); ctx.fill(); ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, p.w / 2 - 4, 0, Math.PI * 2); ctx.clip();
-          if (mascot) { ctx.globalAlpha = .22; ctx.drawImage(mascot, cx - 68, cy - 72, 136, 166); ctx.globalAlpha = 1; }
+          if (mascot) { ctx.globalAlpha = .2; ctx.drawImage(mascot, cx - 74, cy - 95, 148, 190); ctx.globalAlpha = 1; }
           ctx.restore(); ctx.stroke(); ctx.shadowColor = 'rgba(255,204,83,.42)'; ctx.shadowBlur = 34; ctx.stroke(); ctx.shadowBlur = 0;
         }
         else { ctx.beginPath(); ctx.roundRect(p.x, p.y, p.w, p.h, 18); ctx.fill(); ctx.shadowColor = row.color; ctx.shadowBlur = 18; ctx.stroke(); ctx.shadowBlur = 0; }
-        ctx.fillStyle = row.color; ctx.font = p.circle ? '700 65px Arial' : '700 36px Arial'; ctx.textAlign = 'center'; ctx.fillText(row.id, p.circle ? cx : p.x + 33, p.circle ? cy - 25 : p.y + 49);
-        ctx.fillStyle = '#f1f3f7'; ctx.font = '600 13px Arial'; ctx.fillText(p.circle ? 'ELITE · TOP TIER' : row.name.toUpperCase(), p.circle ? cx : p.x + 136, p.circle ? cy + 2 : p.y + 48);
+        if (p.circle) {
+          ctx.fillStyle = row.color; ctx.font = '700 58px Arial'; ctx.textAlign = 'center'; ctx.fillText('S', cx, cy - p.w * .16);
+          ctx.fillStyle = '#f1f3f7'; ctx.font = '600 13px Arial'; ctx.fillText('ELITE · TOP TIER', cx, cy - p.w * .16 + 24);
+        } else {
+          ctx.fillStyle = row.color; ctx.font = '700 34px Arial'; ctx.textAlign = 'left'; ctx.fillText(row.id, p.x + 18, p.y + 43);
+          ctx.fillStyle = '#f1f3f7'; ctx.font = '600 13px Arial'; ctx.fillText(row.name.toUpperCase(), p.x + 62, p.y + 41);
+        }
         ctx.textAlign = 'left';
-        const startX = p.circle ? p.x + 25 : p.x + 18; const startY = p.circle ? cy + 32 : p.y + 70;
-        if (items.length) items.slice(0, p.circle ? 3 : 2).forEach((project, index) => {
-          const x = startX + (p.circle ? (index % 2) * 104 : 0); const y = startY + (p.circle ? Math.floor(index / 2) * 42 : index * 27);
+        const columns = p.circle ? 2 : 2;
+        const startX = p.circle ? cx - p.w * .34 : p.x + 16; const startY = p.circle ? cy + 24 : p.y + 61;
+        items.forEach((project, index) => {
+          const colWidth = p.circle ? p.w * .34 : (p.w - 32) / columns;
+          const x = startX + (index % columns) * colWidth; const y = startY + Math.floor(index / columns) * 28;
           const image = logoImages.get(project.id);
-          if (image) { ctx.save(); ctx.beginPath(); ctx.arc(x + 11, y + 10, 10, 0, Math.PI * 2); ctx.clip(); ctx.drawImage(image, x + 1, y, 20, 20); ctx.restore(); }
-          else { ctx.fillStyle = '#d8e0ef'; ctx.beginPath(); ctx.arc(x + 11, y + 10, 10, 0, Math.PI * 2); ctx.fill(); }
-          ctx.fillStyle = '#f4f6fa'; ctx.font = '600 12px Arial'; ctx.fillText(project.name, x + 27, y + 14);
+          if (image) { ctx.save(); ctx.beginPath(); ctx.arc(x + 10, y + 10, 9, 0, Math.PI * 2); ctx.clip(); ctx.drawImage(image, x + 1, y + 1, 18, 18); ctx.restore(); }
+          else { ctx.fillStyle = '#d8e0ef'; ctx.beginPath(); ctx.arc(x + 10, y + 10, 9, 0, Math.PI * 2); ctx.fill(); }
+          ctx.fillStyle = '#f4f6fa'; ctx.font = '600 12px Arial';
+          let label = project.name;
+          while (ctx.measureText(label).width > colWidth - 32 && label.length > 7) label = `${label.slice(0, -4)}…`;
+          ctx.fillText(label, x + 24, y + 14);
         });
-        if (items.length > (p.circle ? 3 : 2)) { ctx.fillStyle = '#aeb9cb'; ctx.font = '11px Arial'; ctx.fillText(`+${items.length - (p.circle ? 3 : 2)} more`, startX + (p.circle ? 0 : 28), p.circle ? startY + 68 : p.y + p.h - 10); }
-        if (!items.length) { ctx.fillStyle = '#aeb9cb'; ctx.font = '11px Arial'; ctx.textAlign = 'center'; ctx.fillText('DROP A PROTOCOL', p.circle ? cx : p.x + p.w / 2, p.circle ? cy + 35 : p.y + 91); ctx.textAlign = 'left'; }
+        if (!items.length) { ctx.fillStyle = '#aeb9cb'; ctx.font = '11px Arial'; ctx.textAlign = 'center'; ctx.fillText('NO PROTOCOLS RANKED', p.circle ? cx : p.x + p.w / 2, p.circle ? cy + 35 : p.y + 88); ctx.textAlign = 'left'; }
       }
       ctx.fillStyle = '#f5f1ec'; ctx.textAlign = 'left'; ctx.font = '700 18px Arial'; ctx.fillText('ZIG ANALYTICS  /  PERPS RANKING', 64, 56);
       ctx.fillStyle = '#f5f1ec'; ctx.font = '700 34px Arial'; ctx.fillText('Trading Experience', 64, 112);
       const exportDate = new Intl.DateTimeFormat('en', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date());
       ctx.fillStyle = '#9ca9bd'; ctx.font = '16px Arial'; ctx.fillText(`${assigned.length} ${assigned.length === 1 ? 'protocol' : 'protocols'} ranked  ·  ${exportDate}`, 64, 143);
-      ctx.fillStyle = '#9ca9bd'; ctx.font = '13px Arial'; ctx.fillText('LIQUIDITY  ·  EXECUTION  ·  FEES', 820, 653);
+      ctx.fillStyle = '#9ca9bd'; ctx.font = '13px Arial'; ctx.fillText('LIQUIDITY  ·  EXECUTION  ·  FEES', 1040, height - 24);
       ctx.textAlign = 'left';
       return new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
     }
@@ -191,15 +215,6 @@ export default function TierListPage() {
 
   return (
     <section className="tierlist-page theme-neon">
-      <div className="tierlist-hero">
-        <div className="tierlist-hero-copy">
-          <div className="tierlist-eyebrow"><Sparkles size={14} /> PERPS COMMUNITY RANKING</div>
-          <h1>Perps <span>Tier List</span></h1>
-          <p>Build and share your view of the onchain perps market.</p>
-        </div>
-        <div className="tierlist-mascot-wrap" aria-hidden="true"><img src="/zig-mascot-orb.png" alt="" /></div>
-      </div>
-
       <div className="tierlist-controls">
         <div className="tier-category-tabs" role="tablist" aria-label="Ranking category">
           {CATEGORIES.map((item) => <button key={item.id} role="tab" aria-selected={categoryId === item.id} className={categoryId === item.id ? 'is-active' : ''} onClick={() => setCategoryId(item.id)}>{item.short}</button>)}
@@ -207,10 +222,6 @@ export default function TierListPage() {
       </div>
 
       <div className="tierlist-board">
-        <div className="tierlist-board-head">
-          <div><span className="tl-overline">{category.short.toUpperCase()} RANKING</span><h2>{category.title}</h2><p>{category.description}</p></div>
-          <span className="tl-count">{rankedIds.size} / {projects.length} ranked</span>
-        </div>
         {isOrbital ? (
           <div className="tierlist-orbit-stage">
             <div className="orbit-glow" />
@@ -260,7 +271,7 @@ export default function TierListPage() {
           <div className="share-preview-card">
             <div className="share-preview-rows">{visibleRows.map((row) => <div className="share-preview-row" key={row.id}>
               <strong style={{ '--tier-color': category.mode === 'score' ? scoreColor(row.id) : row.color }}>{row.id}</strong>
-              <div>{getRowProjects(row).slice(0, 5).map((project) => <ProjectIcon key={project.id} name={project.name} index={project.index} size={22} logoSlug={project.logoSlug} />)}</div>
+              <div>{getRowProjects(row).slice(0, 5).map((project) => <ProjectIcon key={project.id} name={project.name} index={project.index} size={22} logoSlug={project.logoSlug} />)}{getRowProjects(row).length > 5 && <small>+{getRowProjects(row).length - 5}</small>}</div>
             </div>)}</div>
             <div className="share-preview-brand"><span>Z</span><b>ZigAnalytics</b><strong>{category.title}</strong><small>{category.short} · {rankedIds.size} ranked</small></div>
           </div>
