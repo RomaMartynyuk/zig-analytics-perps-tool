@@ -7,7 +7,6 @@ import {
   Percent,
   TrendingUp,
   Eye,
-  Layers3,
 } from 'lucide-react';
 
 const NAV_ITEMS = [
@@ -17,7 +16,6 @@ const NAV_ITEMS = [
   { id: 'research', label: 'Daily Research', icon: ClipboardList },
   { id: 'watchlist', label: 'Watchlist', icon: Eye },
   { id: 'analytics', label: 'Analytics', icon: BarChart3 },
-  { id: 'tierlist', label: 'Tier List', icon: Layers3 },
   { id: 'projects', label: 'TVL', icon: Building2 },
 ];
 
