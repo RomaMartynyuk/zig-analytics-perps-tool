@@ -57,6 +57,8 @@
 .bingo-export-note { color:#b7afc4;font-size:12px;line-height:1.45;text-align:center;margin-top:10px;min-height:35px; }
 .bingo-x-link,.bingo-preview-link { color:var(--bingo-accent); font-size:12px; text-decoration:underline; text-underline-offset:3px; }
 .bingo-x-link { display:block;text-align:center; }
+.bingo-native-share { display:block;margin:10px auto 0;padding:4px 8px;background:none;border:0;color:var(--bingo-accent);font:inherit;font-size:12px;cursor:pointer;text-decoration:underline;text-underline-offset:3px; }
+.bingo-native-share:disabled { opacity:.45;cursor:not-allowed; }
 .bingo-page :focus-visible { outline:2px solid var(--bingo-accent);outline-offset:2px; }
 .bingo-preview-link { display:none; background:none; border:0; font-family:inherit; margin-left:auto; }
 .bingo-no-results { font-size:13px;color:#b7afc4;padding:20px 0; }

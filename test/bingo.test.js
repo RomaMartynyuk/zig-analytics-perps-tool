@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { categories, predictions, themes, defaultTheme, normalizeState, togglePrediction, filterPredictions } from '../src/features/bingo/bingoData.js';
 import { cardSlots, posterSize, fitTitle } from '../src/features/bingo/bingoRenderer.js';
-import { canvasToPng, sharePng, shareText, xIntent } from '../src/features/bingo/bingoExport.js';
+import { canvasToPng, canSharePng, shareOnX, sharePng, shareText, xIntent } from '../src/features/bingo/bingoExport.js';
 
 test('Bingo catalog has 30 distinct predictions with 2027 deadlines and no fabricated markets', () => {
   assert.equal(predictions.length, 30);
@@ -70,8 +70,19 @@ test('unsupported native sharing downloads PNG and opens the prefilled intent', 
   const png = new Blob(['test']);
   const calls = [];
   assert.equal(await sharePng(png, { nav: {}, makeFile: () => ({}), download: value => calls.push(value), open: value => calls.push(value) }), 'manual');
-  assert.deepEqual(calls, [png, xIntent]);
+  assert.deepEqual(calls, [xIntent, png]);
   assert.equal(new URL(xIntent).searchParams.get('text'), shareText);
+});
+test('direct X sharing opens composer synchronously before download and never uses native share', () => {
+  const png = new Blob(['test'], {type: 'image/png'});
+  const calls = [];
+  assert.equal(shareOnX(png, {open: value => calls.push(value), download: value => calls.push(value)}), 'manual');
+  assert.deepEqual(calls, [xIntent, png]);
+  assert.equal(new URL(xIntent).hostname, 'x.com');
+  assert.equal(shareOnX(png, {open: () => { throw new Error('popup blocked'); }, download: value => calls.push(value)}), 'manual');
+  assert.equal(calls.at(-1), png);
+  assert.equal(canSharePng(png, {}), false);
+  assert.equal(canSharePng(png, {share() {}, canShare: data => data.files.length === 1}), true);
 });
 
 test('all five palettes render a full poster with original artwork and no unverified percentages', async () => {

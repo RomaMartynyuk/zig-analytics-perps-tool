@@ -3,7 +3,7 @@ import { Check, Download, RotateCcw, Search, Share2 } from 'lucide-react';
 import { categories, defaultTheme, filterPredictions, normalizeState, predictions, predictionById, storageKey, themeById, themes, togglePrediction } from './bingoData';
 import { loadIllustrationAssets, makeThumbnail } from './bingoArt';
 import { posterSize, renderBingo } from './bingoRenderer';
-import { canvasToPng, downloadPng, sharePng, xIntent } from './bingoExport';
+import { canSharePng, canvasToPng, downloadPng, shareOnX, sharePng, xIntent } from './bingoExport';
 import './bingo.css';
 
 function readState() {
@@ -66,6 +66,7 @@ export default function CryptoBingoPage() {
   const { ids, theme } = state;
   const selected = useMemo(() => ids.map(id => predictionById.get(id)), [ids]);
   const ready = ids.length === 5 && !!blob && !error;
+  const nativeShareAvailable = ready && canSharePng(blob);
   const themeInfo = themeById.get(theme) || themeById.get(defaultTheme);
 
   useEffect(() => {
@@ -95,12 +96,19 @@ export default function CryptoBingoPage() {
     if (!ready) return;
     try { downloadPng(blob); setMessage('PNG download started.'); } catch { setMessage('Download failed. Please try again.'); }
   }
-  async function share() {
+  function share() {
+    if (!ready || sharing) return;
+    try {
+      shareOnX(blob);
+      setMessage('PNG download started. Attach the downloaded image manually in X.');
+    } catch { setMessage('Download failed. Download the PNG again and attach it in X.'); }
+  }
+  async function shareNative() {
     if (!ready || sharing) return;
     setSharing(true); setMessage('');
     try {
       const result = await sharePng(blob);
-      setMessage(result === 'manual' ? 'Your PNG was downloaded. Open X and attach the image manually.' : result === 'shared' ? 'Image sent to your chosen share destination.' : '');
+      setMessage(result === 'manual' ? 'PNG download started. Open X and attach the image manually.' : result === 'shared' ? 'Image sent to your chosen share destination.' : '');
     } catch { setMessage('Sharing failed. Download the PNG and attach it in X.'); }
     finally { setSharing(false); }
   }
@@ -117,9 +125,10 @@ export default function CryptoBingoPage() {
         </div>
         <div className="bingo-actions">
           <button type="button" className="bingo-download" disabled={!ready || sharing} onClick={download}><Download size={18} /> Download PNG</button>
-          <button type="button" className="bingo-share" disabled={!ready || sharing} onClick={share}><Share2 size={18} /> {sharing ? 'Sharing…' : 'Share on X'}</button>
+          <button type="button" className="bingo-share" disabled={!ready || sharing} onClick={share}><Share2 size={18} /> Share on X</button>
         </div>
-        <p className="bingo-export-note" aria-live="polite">{error || message || (ids.length < 5 ? `Choose ${5 - ids.length} more prediction${ids.length === 4 ? '' : 's'} to export.` : !ready ? 'Preparing your 1600 × 1600 PNG…' : '1600 × 1600 PNG · X may require you to attach the downloaded image manually.')}</p>
+        {nativeShareAvailable && <button type="button" className="bingo-native-share" disabled={sharing} onClick={shareNative}>{sharing ? 'Sharing…' : 'Share image via device'}</button>}
+        <p className="bingo-export-note" aria-live="polite">{error || message || (ids.length < 5 ? `Choose ${5 - ids.length} more prediction${ids.length === 4 ? '' : 's'} to export.` : !ready ? 'Preparing your 1600 × 1600 PNG…' : '1600 × 1600 PNG · Share on X opens the composer and downloads your image for manual attachment.')}</p>
         {message && message.includes('attach') && <a className="bingo-x-link" href={xIntent} target="_blank" rel="noopener noreferrer">Open X composer ↗</a>}
       </section>
     </div>
