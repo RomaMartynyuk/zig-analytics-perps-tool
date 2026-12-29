@@ -73,7 +73,7 @@ export function renderBingo(canvas, predictions, theme, assets={}) {
   const ctx=canvas.getContext('2d');
   if(!ctx)throw new Error('Canvas is not supported.');
   const accent=theme.accent;
-  drawSpace(ctx,accent);
+  drawSpace(ctx,accent,assets.backdrop);
   const shade=ctx.createLinearGradient(0,110,0,510);shade.addColorStop(0,'#05050d00');shade.addColorStop(.45,'#05050d92');shade.addColorStop(1,'#05050d00');ctx.fillStyle=shade;ctx.fillRect(0,110,1600,400);
   ctx.textAlign='center';ctx.textBaseline='middle';
   ctx.font='600 30px Arial';ctx.fillStyle='#f4efff';spacedText(ctx,'MY PICKS',800,196,12);

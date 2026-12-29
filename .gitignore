@@ -1,2 +1,5 @@
 .vercel
 .env*
+
+# Original image-generation outputs (optimized site assets live in public/)
+generated_images/

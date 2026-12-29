@@ -105,3 +105,48 @@ test('all five palettes render a full poster with original artwork and no unveri
     else globalThis.document = oldDocument;
   }
 });
+
+test('generated backdrop is relit by theme, cached, and replaced if the image changes', async () => {
+  const { drawSpace } = await import('../src/features/bingo/bingoArt.js');
+  const { readFileSync } = await import('node:fs');
+  const file = readFileSync(new URL('../public/bingo/lunar-landscape-v2.jpg', import.meta.url));
+  assert.equal(file[0], 0xff);
+  assert.equal(file[1], 0xd8);
+  const originalDocument = globalThis.document;
+  const operations = [];
+  const stops = [];
+  const gradient = () => ({ addColorStop: (_, color) => stops.push(color) });
+  let allocations = 0;
+  globalThis.document = { createElement: () => {
+    allocations++;
+    const ctx = {
+      globalCompositeOperation: 'source-over',
+      save() {}, restore() {}, fillRect() {},
+      createRadialGradient: gradient, createLinearGradient: gradient,
+      drawImage(image) { operations.push(image); },
+    };
+    return { width: 0, height: 0, getContext: () => ctx };
+  } };
+  const output = { drawImage() {} };
+  const plate = {};
+  try {
+    for (const theme of themes) {
+      drawSpace(output, theme.accent, plate);
+      const count = allocations;
+      drawSpace(output, theme.accent, plate);
+      assert.equal(allocations, count, 'same image/theme should reuse the rendered background');
+    }
+    assert.ok(operations.every(image => image === plate));
+    assert.equal(allocations, 5);
+    assert.equal(operations.length, 5);
+    for (const theme of themes) {
+      const n = parseInt(theme.accent.slice(1), 16);
+      assert.ok(stops.some(color => color.startsWith(`rgba(${n >> 16},${(n >> 8) & 255},${n & 255},`)));
+    }
+    drawSpace(output, themes.at(-1).accent, {});
+    assert.equal(allocations, 6, 'a different image must invalidate the cache');
+  } finally {
+    if (originalDocument === undefined) delete globalThis.document;
+    else globalThis.document = originalDocument;
+  }
+});

@@ -118,13 +118,20 @@ export function drawIllustration(ctx, key, x, y, size, assets = {}) {
   } else medal(ctx,color,'✦');
   ctx.restore();
 }
-export function loadIllustrationAssets() {
+function loadLocalImage(src) {
   return new Promise(resolve => {
     const img = new Image();
-    img.onload = () => resolve({ hyperliquid: img });
-    img.onerror = () => resolve({});
-    img.src = '/logos/hyperliquid.png';
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
   });
+}
+export async function loadIllustrationAssets() {
+  const [hyperliquid, backdrop] = await Promise.all([
+    loadLocalImage('/logos/hyperliquid.png'),
+    loadLocalImage('/bingo/lunar-landscape-v2.jpg'),
+  ]);
+  return { hyperliquid, backdrop };
 }
 export function makeThumbnail(key, assets) {
   const canvas = document.createElement('canvas'); canvas.width = canvas.height = 96;
@@ -183,10 +190,53 @@ function mountainLayer(ctx, accent, seed, base, amplitude, tint) {
   }
 }
 let backgroundCache;
-export function drawSpace(ctx, accent) {
-  if (backgroundCache?.accent === accent) { ctx.drawImage(backgroundCache.canvas,0,0); return; }
+// Relight the neutral photographic plate by region. Color blending retains
+// the original lunar geology, atmospheric depth and natural mountain contour.
+function renderLandscape(c, backdrop, accent) {
+  c.drawImage(backdrop, 0, 0, 1600, 1600);
+  c.save();
+
+  // Stronger color on the moon; gradually fade to neutral stars at the edges.
+  c.globalCompositeOperation = 'color';
+  const lunar = c.createRadialGradient(800, 260, 90, 800, 260, 720);
+  lunar.addColorStop(0, rgba(accent, .94));
+  lunar.addColorStop(.45, rgba(accent, .92));
+  lunar.addColorStop(.75, rgba(accent, .4));
+  lunar.addColorStop(1, rgba(accent, 0));
+  c.fillStyle = lunar;
+  c.fillRect(0, 0, 1600, 1050);
+
+  // Grade only the horizon and mountain surfaces rather than the whole image.
+  const horizon = c.createLinearGradient(0, 950, 0, 1600);
+  horizon.addColorStop(0, rgba(accent, 0));
+  horizon.addColorStop(.45, rgba(accent, .52));
+  horizon.addColorStop(.75, rgba(accent, .75));
+  horizon.addColorStop(1, rgba(accent, .18));
+  c.fillStyle = horizon;
+  c.fillRect(0, 950, 1600, 650);
+  c.globalCompositeOperation = 'screen';
+  glow(c, 800, 190, 720, accent, .17);
+  glow(c, 120, 870, 620, accent, .07);
+  glow(c, 1480, 890, 620, accent, .08);
+  glow(c, 800, 1360, 560, accent, .10);
+  c.restore();
+
+  // Keep the text areas quiet and the small brand label legible.
+  c.fillStyle = gradient(c,0,1360,0,1600,[[0,'#03040b00'],[.75,'#03040b55'],[1,'#03040bb8']]);
+  c.fillRect(0,1360,1600,240);
+}
+
+export function drawSpace(ctx, accent, backdrop = null) {
+  if (backgroundCache?.accent === accent && backgroundCache.backdrop === backdrop) { ctx.drawImage(backgroundCache.canvas,0,0); return; }
   const canvas=document.createElement('canvas');canvas.width=canvas.height=1600;
   const c=canvas.getContext('2d');
+  if (backdrop) {
+    renderLandscape(c, backdrop, accent);
+    backgroundCache = { accent, backdrop, canvas };
+    ctx.drawImage(canvas, 0, 0);
+    return;
+  }
+  // Network-independent emergency fallback if the bundled image cannot load.
   c.fillStyle=gradient(c,0,0,1200,1600,[[0,'#05050e'],[.46,'#101021'],[1,'#04040b']]);c.fillRect(0,0,1600,1600);
   const rand=random(2027);
   for(let i=0;i<38;i++)glow(c,rand()*1600,rand()*1400,120+rand()*420,accent,.015+rand()*.045);
@@ -203,5 +253,5 @@ export function drawSpace(ctx, accent) {
   mountainLayer(c,accent,146,1550,250,.19);
   mountainLayer(c,accent,835,1630,180,.13);
   c.fillStyle=gradient(c,0,1440,0,1600,[[0,'#05050b00'],[1,'#04040bf2']]);c.fillRect(0,1440,1600,160);
-  backgroundCache={accent,canvas};ctx.drawImage(canvas,0,0);
+  backgroundCache={accent,backdrop,canvas};ctx.drawImage(canvas,0,0);
 }
