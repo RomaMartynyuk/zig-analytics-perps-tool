@@ -7,6 +7,7 @@ import {
   Percent,
   TrendingUp,
   Eye,
+  Sparkles,
 } from 'lucide-react';
 
 const NAV_ITEMS = [
@@ -17,6 +18,7 @@ const NAV_ITEMS = [
   { id: 'watchlist', label: 'Watchlist', icon: Eye },
   { id: 'analytics', label: 'Analytics', icon: BarChart3 },
   { id: 'projects', label: 'TVL', icon: Building2 },
+  { id: 'bingo', label: "Crypto Bingo '27", icon: Sparkles },
 ];
 
 export default function Sidebar({ active, onChange }) {
@@ -31,6 +33,7 @@ export default function Sidebar({ active, onChange }) {
               className="sb-item"
               onClick={() => onChange(id)}
               aria-label={label}
+              title={label}
               aria-current={isActive}
             >
               {isActive && (

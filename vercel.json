@@ -4,5 +4,11 @@
       "path": "/api/cron/daily-snapshots",
       "schedule": "0 12 * * *"
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/bingo",
+      "destination": "/index.html"
+    }
   ]
 }

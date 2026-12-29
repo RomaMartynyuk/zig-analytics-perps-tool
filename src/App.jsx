@@ -18,6 +18,7 @@ import DailyResearchPage from './components/DailyResearchPage';
 import ProtocolResearchView from './components/ProtocolResearchView';
 import ResearchWatchlistPage from './components/ResearchWatchlistPage';
 import ProjectIcon from './components/ProjectIcon';
+import CryptoBingoPage from './features/bingo/CryptoBingoPage';
 
 import { formatUSD, formatPercent, formatTokenPrice } from './lib/format';
 import { useDerivativesData } from './hooks/useDerivativesData';
@@ -238,14 +239,30 @@ export default function App() {
     return match ? decodeURIComponent(match[1]) : null;
   };
   const [researchCaseId, setResearchCaseId] = useState(parseResearchHash);
-  const [active, setActive] = useState(() => parseResearchHash() ? 'research-case' : 'dashboard');
+  const [active, setActive] = useState(() => parseResearchHash() ? 'research-case' : window.location.pathname.replace(/\/$/, '') === '/bingo' ? 'bingo' : 'dashboard');
   const [researchReturnPage, setResearchReturnPage] = useState('research');
 
   useEffect(() => {
     const onHashChange = () => { const caseId = parseResearchHash(); setResearchCaseId(caseId); if (caseId) setActive('research-case'); };
-    window.addEventListener('hashchange', onHashChange); return () => window.removeEventListener('hashchange', onHashChange);
+    const onPopState = (event) => {
+      const caseId = parseResearchHash();
+      setResearchCaseId(caseId);
+      setActive(caseId ? 'research-case' : window.location.pathname.replace(/\/$/, '') === '/bingo' ? 'bingo' : event.state?.zigPage || 'dashboard');
+    };
+    window.addEventListener('hashchange', onHashChange);
+    window.addEventListener('popstate', onPopState);
+    return () => { window.removeEventListener('hashchange', onHashChange); window.removeEventListener('popstate', onPopState); };
   }, []);
-  const changePage = (page) => { if (window.location.hash) window.history.replaceState(null, '', window.location.pathname + window.location.search); setResearchCaseId(null); setActive(page); };
+  const changePage = (page) => {
+    const onBingo = window.location.pathname.replace(/\/$/, '') === '/bingo';
+    if (page === 'bingo' && !onBingo) {
+      window.history.replaceState({ ...window.history.state, zigPage: active }, '', window.location.href);
+      window.history.pushState({ zigPage: 'bingo' }, '', '/bingo');
+    } else if (page !== 'bingo' && onBingo) window.history.pushState({ zigPage: page }, '', '/');
+    else if (window.location.hash) window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    setResearchCaseId(null);
+    setActive(page);
+  };
   const openCase = (caseId, returnPage = 'research') => { setResearchReturnPage(returnPage); window.location.hash = `research/case/${encodeURIComponent(caseId)}`; };
   const closeCase = () => { window.history.replaceState(null, '', window.location.pathname + window.location.search); setResearchCaseId(null); setActive(researchReturnPage); };
 
@@ -272,6 +289,8 @@ export default function App() {
               <FundingPage />
             ) : active === 'predictions' ? (
               <PredictionsPage />
+            ) : active === 'bingo' ? (
+              <CryptoBingoPage />
             ) : active === 'analytics' ? (
               <AnalyticsPage />
             ) : active === 'research' ? (
