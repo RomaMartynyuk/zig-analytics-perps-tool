@@ -2,22 +2,16 @@ import { motion } from 'framer-motion';
 import {
   LayoutGrid,
   BarChart3,
-  Building2,
   ClipboardList,
-  Percent,
   TrendingUp,
-  Eye,
   Sparkles,
 } from 'lucide-react';
 
 const NAV_ITEMS = [
   { id: 'dashboard', label: 'Home', icon: LayoutGrid },
   { id: 'predictions', label: 'Points', icon: TrendingUp },
-  { id: 'funding', label: 'Funding', icon: Percent },
   { id: 'research', label: 'Daily Research', icon: ClipboardList },
-  { id: 'watchlist', label: 'Watchlist', icon: Eye },
   { id: 'analytics', label: 'Analytics', icon: BarChart3 },
-  { id: 'projects', label: 'TVL', icon: Building2 },
   { id: 'bingo', label: "Crypto Bingo '27", icon: Sparkles },
 ];
 
