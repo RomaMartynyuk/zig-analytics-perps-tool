@@ -150,3 +150,45 @@ test('generated backdrop is relit by theme, cached, and replaced if the image ch
     else globalThis.document = originalDocument;
   }
 });
+
+test('revised catalog preserves requested order, unique illustration keys and rejects superseded picks', () => {
+  assert.deepEqual(predictions.map(p => p.id), [
+    'btc-100k-again', 'eth-5k-again', 'sol-200-again', 'hype-200', 'satoshi',
+    'hyper-airdrop', 'hyper-kyc', 'base-token', 'ink-tge-delay', 'opensea-airdrop',
+    'metamask-token', 'perp-dex-card', 'hyper-monthly-lead', 'lit-10', 'variational-third-delay',
+    'qfex-airdrop', 'txflow-airdrop', 'arcus-airdrop', 'metric-airdrop', 'risex-airdrop',
+    'lighter-robinhood-year', 'crypto-card-20m', 'stablecoin-payroll', 'new-btc-reserve',
+    'solana-beats-ethereum', 'polymarket-token', 'ai-payments-1b', 'ai-crypto-card',
+    'game-onchain-rewards', 'nft-chain-revival',
+  ]);
+  assert.equal(new Set(predictions.map(p => p.imageKey)).size, 30);
+  assert.deepEqual(normalizeState({ids: ['btc-150k', 'eth-6k', 'sol-300', 'satoshi'], theme: 'blue'}), {ids: ['satoshi'], theme: 'blue'});
+});
+
+test('every revised illustration renders with local logos and with missing-logo fallbacks', async () => {
+  const { drawIllustration, projectArtwork } = await import('../src/features/bingo/bingoArt.js');
+  const { readFileSync } = await import('node:fs');
+  const assets = {};
+  for (const {logo} of Object.values(projectArtwork)) {
+    if (!logo) continue;
+    const bytes = readFileSync(new URL('../public/logos/' + logo + '.png', import.meta.url));
+    assert.equal(bytes.subarray(1, 4).toString(), 'PNG');
+    assets[logo] = {logo};
+  }
+  const texts = [];
+  const drawn = [];
+  const g = () => ({addColorStop() {}});
+  const ctx = new Proxy({
+    createLinearGradient: g,
+    createRadialGradient: g,
+    measureText(text) { return {width: text.length * 10}; },
+    drawImage(image) { drawn.push(image.logo); },
+    fillText(text) { texts.push(text); },
+  }, {get(target,key) { return key in target ? target[key] : () => {}; }});
+  for (const p of predictions) {
+    drawIllustration(ctx, p.imageKey, 100, 100, 200, assets);
+    drawIllustration(ctx, p.imageKey, 100, 100, 200, {});
+  }
+  for (const logo of Object.keys(assets)) assert.ok(drawn.includes(logo), logo);
+  for (const {label} of Object.values(projectArtwork)) assert.ok(texts.includes(label), label);
+});

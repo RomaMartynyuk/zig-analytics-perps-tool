@@ -30,8 +30,126 @@ function glow(ctx, x, y, radius, color, opacity = .35) {
 const palette = {
   bitcoin: '#FFB34A', ethereum: '#92A8FF', hyperliquid: '#79EDCE', solana: '#AC85FF', satoshi: '#F7B15C',
   shield: '#6CB9FF', chart: '#76F2C3', rwa: '#E2C180', bank: '#B0BFE4', base: '#5688FF',
+  'crypto-card': '#8DAEFF', 'card-users': '#65E2B8', 'stable-payroll': '#67D4AF', 'bitcoin-reserve': '#FFB34A',
+  'solana-spot': '#AC85FF', 'ai-payments': '#78DFFF', 'ai-card': '#8CAFFF', 'game-rewards': '#C5A4FF', 'nft-revival': '#E2A2FF',
   fox: '#FF8D45', token: '#B29AFF', stable: '#67D4AF', broken: '#FF807A', rocket: '#71BCFF', gem: '#E2A2FF',
 };
+// Use the project's own local logo artwork wherever it exists. Missing
+// brand files get clearly readable original wordmark-style medallions.
+export const projectArtwork = {
+  hyperliquid: { logo: 'hyperliquid', label: 'HYPE', color: '#79EDCE' },
+  'hyperliquid-airdrop': { logo: 'hyperliquid', label: 'HYPE', color: '#79EDCE', event: 'airdrop' },
+  'hyperliquid-kyc': { logo: 'hyperliquid', label: 'HYPE', color: '#79EDCE', event: 'kyc' },
+  'hyperliquid-volume': { logo: 'hyperliquid', label: 'HYPE', color: '#79EDCE', event: 'fall' },
+  'ink-delay': { label: 'INK', color: '#AC78FF', event: 'delay' },
+  'opensea-airdrop': { label: 'OPENSEA', color: '#3997FE', event: 'airdrop' },
+  lighter: { logo: 'lighter', label: 'LIT', color: '#D1DFE7' },
+  'variational-delay': { logo: 'variational', label: 'VARI', color: '#73B5FF', event: 'delay' },
+  'qfex-airdrop': { logo: 'qfex', label: 'QFEX', color: '#B5A5FF', event: 'airdrop' },
+  'txflow-airdrop': { label: 'TXFLOW', color: '#50E6CF', event: 'airdrop' },
+  'arcus-airdrop': { logo: 'arcus', label: 'ARCUS', color: '#A1C6FF', event: 'airdrop' },
+  'metric-airdrop': { label: 'METRIC', color: '#A6D2FF', event: 'airdrop' },
+  'risex-airdrop': { logo: 'risex', label: 'RISEX', color: '#8CF0CD', event: 'airdrop' },
+  'lighter-robinhood': { logo: 'lighter', label: 'LIT', color: '#BDFFC7', event: 'year' },
+  'polymarket-token': { label: 'POLYMARKET', color: '#4C9FFF', event: 'token' },
+};
+const localProjectLogos = [...new Set(Object.values(projectArtwork).map(p => p.logo).filter(Boolean))];
+
+function roundedRect(ctx, x, y, w, h, r, fill, stroke) {
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke(); }
+}
+function eventBadge(ctx, event, color, x=59, y=53) {
+  ctx.save();ctx.translate(x,y);
+  ctx.shadowColor=color;ctx.shadowBlur=9;
+  ellipse(ctx,0,0,33,33,'#101725',color,2.5);
+  ctx.shadowBlur=0;
+  ctx.strokeStyle=color;ctx.lineWidth=3;ctx.lineCap='round';ctx.lineJoin='round';ctx.fillStyle=color;
+  if(event==='airdrop') {
+    ctx.beginPath();ctx.arc(0,-3,19,Math.PI,TAU);ctx.lineTo(-19,-3);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(-19,-3);ctx.lineTo(-7,10);ctx.moveTo(19,-3);ctx.lineTo(7,10);ctx.moveTo(0,-3);ctx.lineTo(0,10);ctx.stroke();
+    roundedRect(ctx,-8,10,16,13,2,color);
+  } else if(event==='delay') {
+    ellipse(ctx,0,0,18,18,null,color,3);ctx.beginPath();ctx.moveTo(0,-11);ctx.lineTo(0,1);ctx.lineTo(10,6);ctx.stroke();
+  } else if(event==='kyc') {
+    poly(ctx,[[0,-21],[19,-11],[16,8],[0,22],[-16,8],[-19,-11]],null,color,3);
+    ctx.beginPath();ctx.moveTo(-10,0);ctx.lineTo(-3,8);ctx.lineTo(10,-7);ctx.stroke();
+  } else if(event==='fall') {
+    ctx.beginPath();ctx.moveTo(-19,-12);ctx.lineTo(-6,2);ctx.lineTo(5,-5);ctx.lineTo(19,13);ctx.lineTo(7,13);ctx.moveTo(19,13);ctx.lineTo(19,1);ctx.stroke();
+  } else if(event==='year') {
+    roundedRect(ctx,-21,-18,42,36,5,null,color);
+    ctx.beginPath();ctx.moveTo(-21,-7);ctx.lineTo(21,-7);ctx.moveTo(-12,-22);ctx.lineTo(-12,-12);ctx.moveTo(12,-22);ctx.lineTo(12,-12);ctx.stroke();
+    ctx.font='bold 19px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('1Y',0,6);
+  } else if(event==='reserve') {
+    poly(ctx,[[-21,-6],[0,-20],[21,-6]],color);
+    for(let i=-14;i<=14;i+=14)ctx.fillRect(i-3,-2,6,18);
+    ctx.fillRect(-22,18,44,4);
+  } else if(event==='payroll') {
+    ellipse(ctx,0,-12,7,7,color);
+    ellipse(ctx,-17,-5,5,5,color);ellipse(ctx,17,-5,5,5,color);
+    roundedRect(ctx,-11,-2,22,20,5,color);
+    roundedRect(ctx,-22,3,9,13,3,color);roundedRect(ctx,13,3,9,13,3,color);
+  } else {
+    ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 29px Arial';
+    ctx.fillText(event==='users'?'20M':event==='token'?'✦':event==='spot'?'ETH':event==='revival'?'↑':'$',0,1);
+  }
+  ctx.restore();
+}
+function projectMedallion(ctx, data, assets) {
+  const {logo,label,color,event}=data;
+  const img=logo && assets[logo];
+  ellipse(ctx,0,0,76,76,'#101727',color,2.5);
+  if(img) {
+    ctx.save();ctx.beginPath();ctx.arc(0,0,73,0,TAU);ctx.clip();ctx.drawImage(img,-73,-73,146,146);ctx.restore();
+  } else {
+    ellipse(ctx,0,0,67,67,gradient(ctx,-64,-64,64,64,[[0,rgba(color,.37)],[.48,'#11192b'],[1,rgba(color,.17)]]),rgba(color,.65),1.5);
+    ctx.fillStyle='#f4f7ff';ctx.textAlign='center';ctx.textBaseline='middle';
+    let fontSize=label.length>7?23:label.length>4?28:42;
+    ctx.font=`900 ${fontSize}px Arial, sans-serif`;
+    while (ctx.measureText(label).width>125 && fontSize>12) { fontSize--;ctx.font=`900 ${fontSize}px Arial, sans-serif`; }
+    ctx.fillText(label,0,0);
+  }
+  if(event)eventBadge(ctx,event,color);
+}
+function drawPaymentCard(ctx, color) {
+  ctx.save();ctx.rotate(-.14);
+  const background=gradient(ctx,-76,-50,76,50,[[0,rgba(color,.82)],[.28,'#233b4d'],[.76,'#101a2b'],[1,rgba(color,.65)]]);
+  roundedRect(ctx,-76,-49,152,98,13,background,color);
+  roundedRect(ctx,-64,-28,29,23,4,'#E1CAA2','#f5e4ba');
+  ctx.strokeStyle='#92784a';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-54,-28);ctx.lineTo(-54,-5);ctx.moveTo(-44,-28);ctx.lineTo(-44,-5);ctx.moveTo(-64,-16);ctx.lineTo(-35,-16);ctx.stroke();
+  ctx.fillStyle='#e6e6ef';ctx.fillRect(-64,20,47,5);ctx.fillRect(-64,30,27,3);
+  ctx.shadowBlur=0;ctx.strokeStyle='#e0efff';ctx.lineWidth=2.5;
+  for(let r=7;r<=19;r+=6){ctx.beginPath();ctx.arc(49,-14,r,-.8,.8);ctx.stroke();}
+  ctx.restore();
+}
+function drawAiChip(ctx,color) {
+  const body=gradient(ctx,-60,-62,60,62,[[0,'#c2f4ff'],[.3,color],[.6,'#1a2942'],[1,color]]);
+  roundedRect(ctx,-60,-58,120,116,14,body,color);
+  roundedRect(ctx,-44,-42,88,84,9,'#111c30',color);
+  for(let i=-35;i<=35;i+=17.5) {
+    ctx.fillStyle=color;ctx.fillRect(-77,i,17,5);ctx.fillRect(60,i,17,5);ctx.fillRect(i,-75,5,17);ctx.fillRect(i,58,5,17);
+  }
+  ctx.fillStyle='#eafcff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='900 46px Arial';ctx.fillText('AI',0,1);
+}
+function drawGamepad(ctx,color) {
+  const body=gradient(ctx,-70,-40,70,45,[[0,'#e8deff'],[.25,color],[.6,'#262343'],[1,color]]);
+  ctx.beginPath();ctx.moveTo(-48,-38);ctx.quadraticCurveTo(-74,-39,-82,28);ctx.quadraticCurveTo(-86,61,-58,58);ctx.lineTo(-28,27);ctx.lineTo(28,27);ctx.lineTo(58,58);ctx.quadraticCurveTo(86,61,82,28);ctx.quadraticCurveTo(74,-39,48,-38);ctx.closePath();ctx.fillStyle=body;ctx.fill();ctx.strokeStyle=color;ctx.lineWidth=2;ctx.stroke();
+  ctx.fillStyle='#182035';ctx.fillRect(-53,-18,12,38);ctx.fillRect(-66,-5,38,12);
+  [[49,-10],[63,3],[49,16],[35,3]].forEach(([x,y])=>ellipse(ctx,x,y,6,6,'#eef1ff'));
+  ellipse(ctx,-17,19,8,8,'#182035');ellipse(ctx,17,19,8,8,'#182035');
+}
+function drawNft(ctx,color) {
+  ctx.save();ctx.rotate(-.11);
+  roundedRect(ctx,-58,-70,116,140,12,gradient(ctx,-65,-70,58,70,[[0,'#E1B0FF'],[.43,'#412957'],[1,'#8A65E2']]),color);
+  roundedRect(ctx,-47,-59,94,95,7,'#1c1839',color);
+  poly(ctx,[[-45,32],[-19,-3],[1,12],[25,-20],[46,32]],rgba(color,.8),'#E3BFFF',1.5);
+  ellipse(ctx,-17,-32,10,10,'#f6d7ff');
+  ctx.fillStyle='#f8eeff';ctx.font='bold 21px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('NFT',0,53);
+  ctx.restore();
+}
 function medal(ctx, color, label) {
   const gold = color === palette.bitcoin || color === palette.satoshi;
   const dark = gold ? '#75421A' : '#27334D';
@@ -49,14 +167,31 @@ function medal(ctx, color, label) {
   ctx.fillStyle = '#fff5d6'; ctx.fillText(label, 0, 1);
 }
 export function drawIllustration(ctx, key, x, y, size, assets = {}) {
-  const color = palette[key] || '#B29AFF';
+  const color = projectArtwork[key]?.color || palette[key] || '#B29AFF';
   ctx.save(); ctx.translate(x, y); ctx.scale(size / 200, size / 200);
   glow(ctx, 0, 0, 100, color, .35);
   ellipse(ctx, 0, 78, 69, 12, rgba(color, .08), rgba(color, .28), 1);
   const metal = gradient(ctx, -85, -90, 78, 90, [[0, '#ffffff'], [.26, color], [.55, '#27334c'], [.78, color], [1, '#141522']]);
   const shine = gradient(ctx, -75, -75, 75, 75, [[0, '#ffffff'], [.5, color], [1, '#34405e']]);
   ctx.shadowColor = rgba(color, .48); ctx.shadowBlur = 12;
-  if (key === 'bitcoin' || key === 'token' || key === 'stable') {
+  if (projectArtwork[key]) {
+    projectMedallion(ctx, projectArtwork[key], assets);
+  } else if (key === 'crypto-card' || key === 'card-users') {
+    drawPaymentCard(ctx,color);
+    if(key==='card-users')eventBadge(ctx,'users',color);
+  } else if (key === 'stable-payroll') {
+    medal(ctx,color,'$');eventBadge(ctx,'payroll','#D5FFE9');
+  } else if (key === 'bitcoin-reserve') {
+    medal(ctx,color,'₿');eventBadge(ctx,'reserve','#F8E2B3');
+  } else if (key === 'ai-payments' || key === 'ai-card') {
+    drawAiChip(ctx,color);
+    if(key==='ai-card') { ctx.save();ctx.translate(43,51);ctx.scale(.5,.5);drawPaymentCard(ctx,'#BFE5FF');ctx.restore(); }
+    else eventBadge(ctx,'payment','#A1FFCE');
+  } else if (key === 'game-rewards') {
+    drawGamepad(ctx,color);eventBadge(ctx,'token','#F1D3A2');
+  } else if (key === 'nft-revival') {
+    drawNft(ctx,color);eventBadge(ctx,'revival','#A7FFCD');
+  } else if (key === 'bitcoin' || key === 'token' || key === 'stable') {
     ctx.rotate(-.12); medal(ctx, color, key === 'bitcoin' ? '₿' : key === 'stable' ? '$' : '✦');
   } else if (key === 'ethereum' || key === 'gem') {
     const top = key === 'gem' ? -63 : -91;
@@ -65,16 +200,13 @@ export function drawIllustration(ctx, key, x, y, size, assets = {}) {
     poly(ctx, [[0, top], [-55, 10], [0, 0]], '#c6d4ff', '#e5eeff', 1);
     poly(ctx, [[-55, 20], [0, 50], [55, 20], [0, 91]], metal, color, 1.5);
     poly(ctx, [[0, 50], [55, 20], [0, 91]], '#536398');
-  } else if (key === 'hyperliquid' && assets.hyperliquid) {
-    ctx.save(); ctx.beginPath(); ctx.arc(0, 0, 73, 0, TAU); ctx.clip();
-    ctx.drawImage(assets.hyperliquid, -73, -73, 146, 146); ctx.restore();
-    ellipse(ctx, 0, 0, 74, 74, null, '#9affdc', 3);
-  } else if (key === 'solana') {
+  } else if (key === 'solana' || key === 'solana-spot') {
     const colors = ['#69F6C3', '#A79DFF', '#9A64FA'];
     for (let i = 0; i < 3; i++) {
       const yy = -50 + i * 39;
       poly(ctx, [[-58, yy], [74, yy], [52, yy+23], [-78, yy+23]], gradient(ctx, -70, yy, 70, yy+23, [[0, '#f0faff'], [.3, colors[i]], [1, '#5637ab']]), colors[i], 1);
     }
+    if(key==='solana-spot')eventBadge(ctx,'spot','#D4CEFF');
   } else if (key === 'base') {
     ellipse(ctx, 0, 0, 73, 73, gradient(ctx,-60,-60,65,65,[[0,'#80a9ff'],[.35,'#184cff'],[1,'#071e85']]), '#b6ccff', 2);
     ctx.fillStyle = '#f8fbff'; ctx.fillRect(-72, -5, 90, 10);
@@ -127,11 +259,11 @@ function loadLocalImage(src) {
   });
 }
 export async function loadIllustrationAssets() {
-  const [hyperliquid, backdrop] = await Promise.all([
-    loadLocalImage('/logos/hyperliquid.png'),
-    loadLocalImage('/bingo/lunar-landscape-v2.jpg'),
-  ]);
-  return { hyperliquid, backdrop };
+  const entries = [
+    ...localProjectLogos.map(logo => [logo, '/logos/' + logo + '.png']),
+    ['backdrop', '/bingo/lunar-landscape-v2.jpg'],
+  ];
+  return Object.fromEntries(await Promise.all(entries.map(async ([key, src]) => [key, await loadLocalImage(src)])));
 }
 export function makeThumbnail(key, assets) {
   const canvas = document.createElement('canvas'); canvas.width = canvas.height = 96;
