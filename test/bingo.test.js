@@ -162,6 +162,8 @@ test('revised catalog preserves requested order, unique illustration keys and re
     'game-onchain-rewards', 'nft-chain-revival',
   ]);
   assert.equal(new Set(predictions.map(p => p.imageKey)).size, 30);
+  assert.equal(predictions.find(p => p.id === 'nft-chain-revival').title, 'A new blockchain revives the NFT market');
+  assert.equal(predictions.filter(p => /robinhood/i.test(p.title)).length, 1);
   assert.deepEqual(normalizeState({ids: ['btc-150k', 'eth-6k', 'sol-300', 'satoshi'], theme: 'blue'}), {ids: ['satoshi'], theme: 'blue'});
 });
 
@@ -173,7 +175,7 @@ test('every revised illustration renders with local logos and with missing-logo 
     if (!logo) continue;
     const bytes = readFileSync(new URL('../public/logos/' + logo + '.png', import.meta.url));
     assert.equal(bytes.subarray(1, 4).toString(), 'PNG');
-    assets[logo] = {logo};
+    assets[logo] = {logo, naturalWidth: bytes.readUInt32BE(16), naturalHeight: bytes.readUInt32BE(20)};
   }
   const texts = [];
   const drawn = [];
@@ -182,7 +184,13 @@ test('every revised illustration renders with local logos and with missing-logo 
     createLinearGradient: g,
     createRadialGradient: g,
     measureText(text) { return {width: text.length * 10}; },
-    drawImage(image) { drawn.push(image.logo); },
+    drawImage(image, x, y, width, height) {
+      assert.ok(Number.isFinite(width) && Number.isFinite(height), image.logo);
+      assert.ok(Math.abs(width / height - image.naturalWidth / image.naturalHeight) < 0.0001, image.logo);
+      assert.equal(x, -width / 2);
+      assert.equal(y, -height / 2);
+      drawn.push(image.logo);
+    },
     fillText(text) { texts.push(text); },
   }, {get(target,key) { return key in target ? target[key] : () => {}; }});
   for (const p of predictions) {
@@ -191,4 +199,9 @@ test('every revised illustration renders with local logos and with missing-logo 
   }
   for (const logo of Object.keys(assets)) assert.ok(drawn.includes(logo), logo);
   for (const {label} of Object.values(projectArtwork)) assert.ok(texts.includes(label), label);
+  for (const [key, logo] of Object.entries({
+    solana: 'solana', 'solana-spot': 'solana', 'ink-delay': 'ink',
+    'opensea-airdrop': 'opensea', metamask: 'metamask', 'txflow-airdrop': 'txflow',
+    'metric-airdrop': 'metric', 'polymarket-token': 'polymarket',
+  })) assert.equal(projectArtwork[key].logo, logo);
 });

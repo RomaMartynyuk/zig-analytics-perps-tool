@@ -41,17 +41,20 @@ export const projectArtwork = {
   'hyperliquid-airdrop': { logo: 'hyperliquid', label: 'HYPE', color: '#79EDCE', event: 'airdrop' },
   'hyperliquid-kyc': { logo: 'hyperliquid', label: 'HYPE', color: '#79EDCE', event: 'kyc' },
   'hyperliquid-volume': { logo: 'hyperliquid', label: 'HYPE', color: '#79EDCE', event: 'fall' },
-  'ink-delay': { label: 'INK', color: '#AC78FF', event: 'delay' },
-  'opensea-airdrop': { label: 'OPENSEA', color: '#3997FE', event: 'airdrop' },
+  solana: { logo: 'solana', label: 'SOL', color: '#AC85FF', standalone: true },
+  'solana-spot': { logo: 'solana', label: 'SOL', color: '#AC85FF', standalone: true, event: 'spot' },
+  'ink-delay': { logo: 'ink', label: 'INK', color: '#AC78FF', event: 'delay' },
+  'opensea-airdrop': { logo: 'opensea', label: 'OPENSEA', color: '#3997FE', event: 'airdrop' },
+  metamask: { logo: 'metamask', label: 'METAMASK', color: '#FF8D45' },
   lighter: { logo: 'lighter', label: 'LIT', color: '#D1DFE7' },
   'variational-delay': { logo: 'variational', label: 'VARI', color: '#73B5FF', event: 'delay' },
   'qfex-airdrop': { logo: 'qfex', label: 'QFEX', color: '#B5A5FF', event: 'airdrop' },
-  'txflow-airdrop': { label: 'TXFLOW', color: '#50E6CF', event: 'airdrop' },
+  'txflow-airdrop': { logo: 'txflow', label: 'TXFLOW', color: '#8DF885', event: 'airdrop' },
   'arcus-airdrop': { logo: 'arcus', label: 'ARCUS', color: '#A1C6FF', event: 'airdrop' },
-  'metric-airdrop': { label: 'METRIC', color: '#A6D2FF', event: 'airdrop' },
+  'metric-airdrop': { logo: 'metric', label: 'METRIC', color: '#87DDF3', event: 'airdrop' },
   'risex-airdrop': { logo: 'risex', label: 'RISEX', color: '#8CF0CD', event: 'airdrop' },
   'lighter-robinhood': { logo: 'lighter', label: 'LIT', color: '#BDFFC7', event: 'year' },
-  'polymarket-token': { label: 'POLYMARKET', color: '#4C9FFF', event: 'token' },
+  'polymarket-token': { logo: 'polymarket', label: 'POLYMARKET', color: '#4C9FFF', event: 'token' },
 };
 const localProjectLogos = [...new Set(Object.values(projectArtwork).map(p => p.logo).filter(Boolean))];
 
@@ -99,11 +102,18 @@ function eventBadge(ctx, event, color, x=59, y=53) {
   ctx.restore();
 }
 function projectMedallion(ctx, data, assets) {
-  const {logo,label,color,event}=data;
+  const {logo,label,color,event,standalone}=data;
   const img=logo && assets[logo];
-  ellipse(ctx,0,0,76,76,'#101727',color,2.5);
+  if (!standalone || !img) ellipse(ctx,0,0,76,76,'#101727',color,2.5);
   if(img) {
-    ctx.save();ctx.beginPath();ctx.arc(0,0,73,0,TAU);ctx.clip();ctx.drawImage(img,-73,-73,146,146);ctx.restore();
+    const width = img.naturalWidth || img.width;
+    const height = img.naturalHeight || img.height;
+    const scale = Math.min(146 / width, 146 / height);
+    const w = width * scale, h = height * scale;
+    ctx.save();
+    if (!standalone) { ctx.beginPath();ctx.arc(0,0,73,0,TAU);ctx.clip(); }
+    ctx.drawImage(img,-w/2,-h/2,w,h);
+    ctx.restore();
   } else {
     ellipse(ctx,0,0,67,67,gradient(ctx,-64,-64,64,64,[[0,rgba(color,.37)],[.48,'#11192b'],[1,rgba(color,.17)]]),rgba(color,.65),1.5);
     ctx.fillStyle='#f4f7ff';ctx.textAlign='center';ctx.textBaseline='middle';
@@ -200,24 +210,9 @@ export function drawIllustration(ctx, key, x, y, size, assets = {}) {
     poly(ctx, [[0, top], [-55, 10], [0, 0]], '#c6d4ff', '#e5eeff', 1);
     poly(ctx, [[-55, 20], [0, 50], [55, 20], [0, 91]], metal, color, 1.5);
     poly(ctx, [[0, 50], [55, 20], [0, 91]], '#536398');
-  } else if (key === 'solana' || key === 'solana-spot') {
-    const colors = ['#69F6C3', '#A79DFF', '#9A64FA'];
-    for (let i = 0; i < 3; i++) {
-      const yy = -50 + i * 39;
-      poly(ctx, [[-58, yy], [74, yy], [52, yy+23], [-78, yy+23]], gradient(ctx, -70, yy, 70, yy+23, [[0, '#f0faff'], [.3, colors[i]], [1, '#5637ab']]), colors[i], 1);
-    }
-    if(key==='solana-spot')eventBadge(ctx,'spot','#D4CEFF');
   } else if (key === 'base') {
     ellipse(ctx, 0, 0, 73, 73, gradient(ctx,-60,-60,65,65,[[0,'#80a9ff'],[.35,'#184cff'],[1,'#071e85']]), '#b6ccff', 2);
     ctx.fillStyle = '#f8fbff'; ctx.fillRect(-72, -5, 90, 10);
-  } else if (key === 'fox') {
-    poly(ctx, [[-68,-75],[-38,-38],[38,-38],[68,-75],[78,19],[40,64],[0,43],[-40,64],[-78,19]], metal, '#ffd7a4');
-    poly(ctx, [[-68,-75],[-38,-38],[-9,12],[-78,19]], '#d66b25');
-    poly(ctx, [[68,-75],[38,-38],[9,12],[78,19]], '#e78d3c');
-    poly(ctx, [[-78,19],[-9,12],[0,43],[-40,64]], '#ffe1b3');
-    poly(ctx, [[78,19],[9,12],[0,43],[40,64]], '#ffe1b3');
-    poly(ctx, [[-9,12],[9,12],[0,43]], '#49232c');
-    poly(ctx, [[-56,6],[-24,16],[-37,24]], '#271e24'); poly(ctx, [[56,6],[24,16],[37,24]], '#271e24');
   } else if (key === 'shield') {
     poly(ctx, [[0,-82],[67,-52],[59,19],[37,53],[0,80],[-37,53],[-59,19],[-67,-52]], metal, '#e4faff', 2);
     poly(ctx, [[0,-64],[49,-42],[43,16],[24,42],[0,58],[-24,42],[-43,16],[-49,-42]], '#0b1a36', color, 2);

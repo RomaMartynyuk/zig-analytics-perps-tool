@@ -32,7 +32,7 @@ const rows = [
   ['base-token', 'Base launches a token', tge, 'base'],
   ['ink-tge-delay', 'INK postpones its TGE', tge, 'ink-delay'],
   ['opensea-airdrop', 'OpenSea launches an airdrop', tge, 'opensea-airdrop'],
-  ['metamask-token', 'MetaMask launches a token', tge, 'fox'],
+  ['metamask-token', 'MetaMask launches a token', tge, 'metamask'],
   ['perp-dex-card', 'A Perp DEX launches its own crypto card', cards, 'crypto-card'],
   ['hyper-monthly-lead', 'Hyperliquid loses its monthly volume lead', perp, 'hyperliquid-volume', 'Another Perp DEX exceeds Hyperliquid in trading volume over a full calendar month.'],
   ['lit-10', 'LIT hits $10', price, 'lighter'],
@@ -51,7 +51,7 @@ const rows = [
   ['ai-payments-1b', 'AI agents pay $1B onchain', ai, 'ai-payments', 'Independently documented cumulative onchain payments by AI agents reach $1 billion during 2027.'],
   ['ai-crypto-card', 'An AI agent gets a crypto card', ai, 'ai-card'],
   ['game-onchain-rewards', 'A major game gives onchain rewards', nft, 'game-rewards'],
-  ['nft-chain-revival', 'A new Robinhood-like chain revives NFTs', nft, 'nft-revival'],
+  ['nft-chain-revival', 'A new blockchain revives the NFT market', nft, 'nft-revival'],
 ];
 /** @type {BingoPrediction[]} */
 export const predictions = rows.map(([id, title, category, imageKey, description]) => ({
